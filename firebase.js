@@ -20,7 +20,7 @@ import {
 // =====================================
 
 const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_WEB_API_KEY",
+  apiKey: "AIzaSyDlCbkPKjzdVBUlH6QNAvZNgID0ysRbG0E",
   authDomain: "golvexa-7ad03.firebaseapp.com",
   projectId: "golvexa-7ad03",
   storageBucket: "golvexa-7ad03.firebasestorage.app",
