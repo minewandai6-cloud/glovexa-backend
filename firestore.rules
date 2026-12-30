@@ -1,0 +1,301 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // SECURITY FUNCTIONS
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.admin == true;
+    }
+
+    // USER PROFILES
+
+    match /users/{uid} {
+      allow read: if true;
+
+      allow create: if isOwner(uid)
+        && !request.resource.data.keys().hasAny([
+          'coins', 'role', 'isAdmin'
+        ]);
+
+      allow update: if isAdmin()
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly([
+              'bio',
+              'country',
+              'displayName',
+              'photoURL',
+              'coverURL',
+              'website',
+              'updatedAt'
+            ])
+        );
+
+      allow delete: if isOwner(uid) || isAdmin();
+
+      match /saved_posts/{postId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // POSTS
+
+    match /posts/{postId} {
+      allow read: if resource.data.privacy == 'public'
+        || (signedIn() && resource.data.authorId == request.auth.uid)
+        || isAdmin();
+
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.privacy in [
+          'public', 'followers', 'private'
+        ];
+
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.authorId == request.auth.uid
+        );
+
+      allow delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.authorId == request.auth.uid
+        );
+    }
+
+    // LIKES
+
+    match /likes/{likeId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow delete: if signedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // REELS
+
+    match /reels/{reelId} {
+      allow read: if resource.data.privacy == 'public'
+        || (signedIn() && resource.data.authorId == request.auth.uid)
+        || isAdmin();
+
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid;
+
+      allow update, delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.authorId == request.auth.uid
+        );
+    }
+
+    // STORIES
+
+    match /stories/{storyId} {
+      allow read: if resource.data.privacy == 'public'
+        || (signedIn() && resource.data.authorId == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid;
+
+      allow delete: if signedIn()
+        && resource.data.authorId == request.auth.uid;
+    }
+
+    // COMMENTS
+
+    match /comments/{commentId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid;
+
+      allow delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+        );
+    }
+
+    // POLLS
+
+    match /polls/{pollId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid;
+
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['votes']);
+
+      allow delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.authorId == request.auth.uid
+        );
+    }
+
+    // PRIVATE CHAT THREADS
+
+    match /threads/{threadId} {
+      allow read, update: if signedIn()
+        && request.auth.uid in resource.data.members;
+
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.members;
+
+      allow delete: if isAdmin();
+
+      match /messages/{messageId} {
+        function isThreadMember() {
+          return signedIn()
+            && request.auth.uid in get(
+              /databases/$(database)/documents/threads/$(threadId)
+            ).data.members;
+        }
+
+        allow read: if isThreadMember();
+
+        allow create: if isThreadMember()
+          && request.resource.data.senderId == request.auth.uid;
+
+        allow update, delete: if isAdmin()
+          || (
+            isThreadMember()
+            && resource.data.senderId == request.auth.uid
+          );
+      }
+    }
+
+    // MARKETPLACE
+
+    match /marketplace_listings/{listingId} {
+      allow read: if resource.data.status == 'active'
+        || (
+          signedIn()
+          && resource.data.sellerId == request.auth.uid
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.price is number
+        && request.resource.data.price > 0;
+
+      allow update, delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.sellerId == request.auth.uid
+        );
+    }
+
+    // COURSES, EVENTS AND BUSINESS PAGES
+
+    match /courses/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.authorId == request.auth.uid
+        );
+    }
+
+    match /events/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.authorId == request.auth.uid
+        );
+    }
+
+    match /business_pages/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.authorId == request.auth.uid
+        );
+    }
+
+    // ORDERS
+
+    match /orders/{orderId} {
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.buyerId == request.auth.uid
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.status == 'pending_verification';
+
+      allow update, delete: if isAdmin();
+    }
+
+    // AD REQUESTS
+
+    match /ad_requests/{adId} {
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending_verification'
+        && request.resource.data.purpose in ['ad_7d', 'ad_30d'];
+
+      allow update, delete: if isAdmin();
+    }
+
+    // REPORTS
+
+    match /reports/{reportId} {
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.reporterId == request.auth.uid
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid;
+
+      allow update, delete: if isAdmin();
+    }
+
+    // DEFAULT DENY
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
