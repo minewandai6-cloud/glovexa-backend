@@ -1,105 +1,79 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Glovexa - Real</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{background:#000;color:#fff;overflow:hidden}
-.screen{display:none;height:100dvh;overflow-y:auto}.screen.active{display:block}
-.center{padding:24px;text-align:center}.logo{font-size:52px;font-weight:900;background:linear-gradient(90deg,#ff0050,#00f2ea,#ff0050);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-input,select,textarea{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:1px solid #333;background:#111;color:#fff;font-size:16px}
-.btn{width:100%;padding:15px;border:none;border-radius:12px;background:#ff0050;color:#fff;font-weight:800;font-size:16px;margin-top:10px}
-.btn2{background:#222}.top{position:sticky;top:0;background:#000;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #222;z-index:9}
-.post{border-bottom:1px solid #222;padding:14px}.post img{width:100%;border-radius:12px;margin-top:8px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid #222;display:flex;z-index:99}
-.nav button{flex:1;background:none;border:none;color:#888;padding:14px;font-size:22px}.nav button.on{color:#fff}
-.pill{display:inline-block;background:#1a1a1a;border:1px solid #333;padding:6px 12px;border-radius:20px;font-size:13px;margin:3px}
-.msg{padding:10px 14px;border-radius:16px;margin:6px 0;max-width:80%}.me{background:#ff0050;margin-left:auto}.other{background:#222}
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glovexa - Connect With The Whole World</title>
+<style>
+:root{--blue:#0866ff;--light:#eef5ff;--text:#172033;--muted:#718096;--border:#e5eaf2;--danger:#e53935}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,Helvetica,sans-serif;background:#f5f8fd;color:var(--text)}
+button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:10}
+.brand{color:var(--blue);font-size:25px;font-weight:800}.brand span{color:#172033}
+.icon-btn{border:0;background:var(--light);color:var(--blue);border-radius:50%;width:40px;height:40px;font-size:19px}
+.page{width:min(720px,100%);margin:20px auto;padding:0 12px 90px}.panel{background:#fff;border:1px solid var(--border);border-radius:15px;padding:17px;margin-bottom:15px}
+h2{font-size:21px;margin-bottom:12px}.muted{color:var(--muted);font-size:13px}
+.primary{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700}.secondary{background:var(--light);color:var(--blue);border:0;border-radius:10px;padding:11px 14px;font-weight:700}
+input,textarea{width:100%;padding:13px;border:1px solid var(--border);border-radius:10px;outline:none;margin:7px 0 12px}textarea{resize:vertical;min-height:85px}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(145deg,#eaf2ff,#fff)}
+.auth-card{width:min(420px,100%);background:#fff;border:1px solid var(--border);border-radius:20px;padding:25px}.auth-card .brand{font-size:34px}.auth-card button{width:100%;margin:5px 0}
+.divider{text-align:center;color:var(--muted);margin:12px 0;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--border);padding:8px 3px}
+.nav button{border:0;background:transparent;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}.nav button strong{font-size:21px}.nav button.active{color:var(--blue);font-weight:bold}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.avatar{width:42px;height:42px;border-radius:50%;background:var(--light);color:var(--blue);display:grid;place-items:center;font-weight:bold;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}
+.post-image{width:100%;max-height:520px;object-fit:contain;background:#f0f2f5;border-radius:10px;margin-top:10px}.post-video{width:100%;max-height:520px;background:#111;border-radius:10px;margin-top:10px}
+.post-actions{display:flex;gap:8px;margin-top:13px;border-top:1px solid var(--border);padding-top:10px}.post-actions button{border:0;background:var(--light);color:var(--blue);padding:9px 12px;border-radius:9px}.post-actions button.liked{background:#ffe9ed;color:#e11d48}
+.status{font-size:13px;margin:10px 0;color:var(--muted);min-height:18px}.status.error{color:var(--danger)}.status.success{color:#13834a}
+.row{display:flex;align-items:center;gap:10px}.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px}.full{width:100%}.small{font-size:12px}
+.profile-cover{height:110px;background:linear-gradient(120deg,#0866ff,#75b5ff);border-radius:12px;margin-bottom:-35px}
+.profile-avatar{width:78px;height:78px;border:4px solid #fff;border-radius:50%;background:#dceaff;display:grid;place-items:center;color:var(--blue);font-size:25px;overflow:hidden;margin-left:15px}.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.file-label{display:block;padding:12px;background:var(--light);color:var(--blue);border-radius:10px;text-align:center;margin:8px 0;cursor:pointer}#fileInput{display:none}
 </style></head><body>
-
-<div id="auth" class="screen active"><div class="center">
-<div class="logo">GLOVEXA</div><p style="color:#888;margin:8px 0 20px">Real App - Real Database 🌍</p>
-<input id="aName" placeholder="Full Name">
-<input id="aPhone" placeholder="Phone e.g +2547...">
-<select id="aCountry"><option value="Kenya">Kenya 🇰🇪</option><option value="Uganda">Uganda 🇺🇬</option><option value="Tanzania">Tanzania 🇹🇿</option><option value="Nigeria">Nigeria 🇳🇬</option><option value="Ghana">Ghana 🇬🇭</option><option value="USA">USA 🇺🇸</option><option value="UK">UK 🇬🇧</option><option>Other</option></select>
-<input id="aEmail" type="email" placeholder="Email - for real login">
-<input id="aPass" type="password" placeholder="Password (min 6)">
-<button class="btn" onclick="signUp()">CREATE ACCOUNT - REAL</button>
-<button class="btn btn2" onclick="signIn()">I HAVE ACCOUNT - LOG IN</button>
-<p id="aMsg" style="color:#ff5c7a;margin-top:12px"></p>
-<p style="color:#666;font-size:12px;margin-top:16px">Your account is saved in Supabase. No one can skip login.</p>
-</div></div>
-
-<div id="home" class="screen"><div class="top"><b style="font-size:22px">GLOVEXA</b><span>💰 <b id="bal">0</b> KSh <button onclick="logout()" style="background:#222;color:#fff;border:none;padding:6px 10px;border-radius:8px;margin-left:6px">Logout</button></span></div>
-<div style="padding:12px"><textarea id="postText" rows="2" placeholder="What's happening? Post for the WORLD to see..."></textarea>
-<input id="postImg" placeholder="Image link (optional) e.g https://...">
-<button class="btn" onclick="makePost()">POST TO WORLD 🌍</button></div>
-<div id="feed"></div><div style="height:80px"></div></div>
-
-<div id="wallet" class="screen"><div class="top"><b>Wallet</b><span>💰 <b class="bal2">0</b></span></div>
-<div class="center"><h1 style="font-size:48px">KSh <span class="bal2">0</span></h1><p style="color:#888">Real balance from database</p>
-<input id="mpesaAmt" type="number" placeholder="Amount e.g 100"><button class="btn" onclick="deposit()">Deposit via M-Pesa (Demo)</button>
-<div style="margin-top:20px;text-align:left"><b>How to earn:</b><br>• Post = +10 KSh<br>• Every Like you get = +2 KSh</div></div></div>
-
-<div id="chat" class="screen"><div class="top"><b>Global Chat 🌍</b></div><div id="msgs" style="padding:12px"></div>
-<div style="position:fixed;bottom:60px;left:0;right:0;background:#000;padding:10px;display:flex;gap:8px"><input id="chatIn" placeholder="Message everyone..." style="margin:0"><button onclick="sendMsg()" style="background:#ff0050;color:#fff;border:none;padding:0 18px;border-radius:12px;font-weight:800">Send</button></div><div style="height:130px"></div></div>
-
-<div id="profile" class="screen"><div class="top"><b>Profile</b></div><div class="center">
-<div style="font-size:70px">👤</div><h2 id="pName">-</h2><p id="pPhone" style="color:#888"></p><p id="pCountry"></p>
-<p style="margin-top:16px">Posts: <b id="pCount">0</b> | Balance: <b id="pBal">0</b> KSh</p>
-<button class="btn btn2" onclick="logout()">Log Out</button></div></div>
-
-<div class="nav" id="nav" style="display:none">
-<button onclick="show('home')" id="nHome" class="on">🏠</button><button onclick="show('wallet')" id="nWallet">💰</button><button onclick="show('chat')" id="nChat">💬</button><button onclick="show('profile')" id="nProfile">👤</button>
-</div>
-<script>
-const SUPABASE_URL="https://vhhoaeuopacluqehotlb.supabase.co";
-const SUPABASE_KEY="sb_publishable_NJXXYpvq6MjC7xAoojrtzw_JaeUkKhl";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let me=null,myProfile=null;
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));let m={home:'nHome',wallet:'nWallet',chat:'nChat',profile:'nProfile'};if(m[id])document.getElementById(m[id]).classList.add('on');if(id=='home')loadFeed();if(id=='chat')loadMsgs();}
-async function signUp(){
- let name=document.getElementById('aName').value.trim(),phone=document.getElementById('aPhone').value.trim(),country=document.getElementById('aCountry').value,email=document.getElementById('aEmail').value.trim(),pass=document.getElementById('aPass').value;
- if(!name||!email||pass.length<6){document.getElementById('aMsg').innerText='Fill name, email, password min 6';return;}
- document.getElementById('aMsg').innerText='Creating real account...';
- let {data,error}=await sb.auth.signUp({email,password:pass});
- if(error){document.getElementById('aMsg').innerText=error.message;return;}
- let user=data.user|| (await sb.auth.getUser()).data.user;
- if(user){await sb.from('profiles').insert({id:user.id,name,phone,country,balance:0});}
- document.getElementById('aMsg').innerText='Account created! Now tap LOG IN';
-}
-async function signIn(){
- let email=document.getElementById('aEmail').value.trim(),pass=document.getElementById('aPass').value;
- let {data,error}=await sb.auth.signInWithPassword({email,password:pass});
- if(error){document.getElementById('aMsg').innerText=error.message;return;}
- await loadMe();
-}
-async function loadMe(){
- let {data}=await sb.auth.getUser(); me=data.user; if(!me) return;
- let {data:p}=await sb.from('profiles').select('*').eq('id',me.id).single();
- if(!p){let n=document.getElementById('aName').value||'Glovexa User';await sb.from('profiles').insert({id:me.id,name:n,phone:'',country:'Kenya',balance:0});p={name:n,phone:'',country:'Kenya',balance:0};}
- myProfile=p; document.getElementById('nav').style.display='flex';
- document.getElementById('bal').innerText=p.balance||0; document.querySelectorAll('.bal2').forEach(e=>e.innerText=p.balance||0);
- document.getElementById('pName').innerText=p.name; document.getElementById('pPhone').innerText=p.phone||''; document.getElementById('pCountry').innerText=p.country||''; document.getElementById('pBal').innerText=p.balance||0;
- show('home');
-}
-async function logout(){await sb.auth.signOut();location.reload();}
-async function makePost(){
- let text=document.getElementById('postText').value.trim(),img=document.getElementById('postImg').value.trim();
- if(!text){alert('Write something');return;}
- let {error}=await sb.from('posts').insert({user_id:me.id,name:myProfile.name,text,image_url:img||null});
- if(error){alert(error.message);return;}
- await sb.from('profiles').update({balance:(myProfile.balance||0)+10}).eq('id',me.id); myProfile.balance+=10;
- document.getElementById('postText').value=''; document.getElementById('postImg').value=''; loadMe(); loadFeed();
-}
-async function loadFeed(){
- let {data}=await sb.from('posts').select('*').order('created_at',{ascending:false}).limit(50);
- let h=''; (data||[]).forEach(p=>{h+=`<div class="post"><b>${p.name||'User'}</b> <span style="color:#888;font-size:12px">${new Date(p.created_at).toLocaleString()}</span><p style="margin:6px 0">${p.text||''}</p>${p.image_url?`<img src="${p.image_url}">`:''}<div style="margin-top:8px"><button onclick="likePost(${p.id},${p.likes||0})" style="background:#222;color:#fff;border:none;padding:8px 14px;border-radius:20px">❤️ ${p.likes||0} Like</button></div></div>`});
- document.getElementById('feed').innerHTML=h||'<p style="padding:20px;color:#888;text-align:center">No posts yet. Be first!</p>';
- let {count}=await sb.from('posts').select('*',{count:'exact',head:true}).eq('user_id',me.id); if(document.getElementById('pCount'))document.getElementById('pCount').innerText=count||0;
-}
-async function likePost(id,likes){await sb.from('posts').update({likes:likes+1}).eq('id',id); loadFeed();}
-async function deposit(){let a=parseInt(document.getElementById('mpesaAmt').value||0); if(!a){alert('Enter amount');return;} let nb=(myProfile.balance||0)+a; await sb.from('profiles').update({balance:nb}).eq('id',me.id); myProfile.balance=nb; loadMe(); alert('Deposit saved: '+a+' KSh (Demo - real M-Pesa next)');}
-async function sendMsg(){let t=document.getElementById('chatIn').value.trim(); if(!t)return; await sb.from('messages').insert({sender_id:me.id,sender_name:myProfile.name,text:t}); document.getElementById('chatIn').value=''; loadMsgs();}
-async function loadMsgs(){let {data}=await sb.from('messages').select('*').order('created_at',{ascending:true}).limit(100); let h=''; (data||[]).forEach(m=>{let mine=m.sender_id==me.id; h+=`<div class="msg ${mine?'me':'other'}"><b>${mine?'You':m.sender_name}</b><br>${m.text}</div>`}); document.getElementById('msgs').innerHTML=h; window.scrollTo(0,document.body.scrollHeight);}
-sb.auth.onAuthStateChange(()=>loadMe()); loadMe();
-setInterval(()=>{if(me){loadFeed();}},15000);
-</script></body></html>
+<section id="authScreen" class="auth-wrap"><div class="auth-card"><div class="brand">🌍 Glovexa<span>.</span></div><p class="muted">Connect with the whole world.</p><h2>Welcome to Glovexa</h2><p class="muted">Sign in with Google or your phone number.</p><button class="secondary" id="googleBtn">Continue with Google</button><div class="divider">OR PHONE NUMBER</div><label class="small">Phone number with country code</label><input id="phoneInput" type="tel" placeholder="+2547XXXXXXXX"><button class="primary" id="sendCodeBtn">Send verification code</button><div id="recaptcha-container"></div><div id="verifyArea" class="hidden"><label class="small">Verification code</label><input id="codeInput" inputmode="numeric" placeholder="Enter SMS code"><button class="primary" id="verifyBtn">Verify and sign in</button></div><p id="authStatus" class="status"></p></div></section>
+<div id="appScreen" class="hidden"><header class="topbar"><div class="brand">🌍 Glovexa<span>.</span></div><div style="display:flex;gap:10px"><button class="icon-btn" id="topSearchBtn">⌕</button><button class="icon-btn" id="signOutBtn">↪</button></div></header>
+<main class="page">
+<section id="homePage"><div class="panel"><div class="row-between"><div><h2>Whole Earth 🌍</h2><p class="muted">Discover posts from around the world.</p></div><button class="secondary" id="refreshBtn">↻ Refresh</button></div></div>
+<div class="panel"><div class="row"><div class="avatar" id="composerAvatar">G</div><div><h3>Create a post</h3><p class="muted">Share something with the world.</p></div></div><textarea id="postText" maxlength="3000" placeholder="What would you like to share?"></textarea><label class="file-label" for="fileInput">＋ Add photo or video</label><input id="fileInput" type="file" accept="image/*,video/*"><p id="selectedFile" class="muted"></p><button class="primary full" id="publishBtn">Publish post</button><p id="postStatus" class="status"></p></div><div id="feed"></div><p id="feedStatus" class="status"></p></section>
+<section id="searchPage" class="hidden"><div class="panel"><h2>Search Glovexa</h2><input id="searchInput" placeholder="Search public posts..."><button class="primary full" id="searchBtn">Search</button><div id="searchResults" style="margin-top:12px"></div></div></section>
+<section id="reelsPage" class="hidden"><div class="panel"><h2>Reels 🎬</h2><p class="muted">Public video posts appear here.</p></div><div id="reelsFeed"></div></section>
+<section id="chatPage" class="hidden"><div class="panel"><h2>Glovexa AI 💬</h2><textarea id="aiInput" placeholder="Ask Glovexa AI..."></textarea><button class="primary full" id="aiBtn">Ask AI</button><p id="aiStatus" class="status"></p><div id="aiReply" style="white-space:pre-wrap;font-size:14px;line-height:1.5"></div></div></section>
+<section id="profilePage" class="hidden"><div class="panel"><div class="profile-cover"></div><div class="profile-avatar" id="profileAvatar">G</div><div style="padding:12px 5px"><h2 id="profileName">Glovexa user</h2><p class="muted" id="profileEmail"></p><p class="muted" id="profilePhone"></p></div><h3>Edit profile</h3><label class="small">Display name</label><input id="displayNameInput" maxlength="50" placeholder="Your name"><label class="small">Bio</label><textarea id="bioInput" maxlength="300" placeholder="Write a short bio"></textarea><label class="small">Country</label><input id="countryInput" maxlength="80" placeholder="Your country"><button class="primary full" id="saveProfileBtn">Save profile</button><p id="profileStatus" class="status"></p></div></section>
+ 
+<section id="settingsPage" class="hidden"><div class="panel"><h2>Glovexa Settings</h2><button class="secondary full" id="settingsSignOutBtn">Sign out</button></div></section>
+</main><nav class="nav"><button class="active" data-page="homePage"><strong>⌂</strong>Home</button><button data-page="searchPage"><strong>⌕</strong>Search</button><button data-page="homePage" id="navPost"><strong>＋</strong>Post</button><button data-page="reelsPage"><strong>▶</strong>Reels</button><button data-page="chatPage"><strong>▣</strong>Chat</button><button data-page="profilePage"><strong>♙</strong>Profile</button></nav></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithPhoneNumber, RecaptchaVerifier, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, getDocs, query, orderBy, limit, serverTimestamp, updateDoc, increment } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyDlCbkPKjzdVBUlH6QNAvZNgID0ysRbG0E",authDomain:"golvexa-7ad03.firebaseapp.com",projectId:"golvexa-7ad03",storageBucket:"golvexa-7ad03.firebasestorage.app",messagingSenderId:"532759133741",appId:"1:532759133741:web:847bbf4f82b0fa82ae42a4",measurementId:"G-D8QWPL1KMT"};
+const CLOUDINARY_CLOUD_NAME="v1xzwtfc";
+const CLOUDINARY_UPLOAD_PRESET="glovexa_unsigned";
+const BACKEND_URL="https://glovexa-backend.onrender.com";
+const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
+let currentUser=null,confirmationResult=null,recaptchaVerifier=null,postsCache=[],selectedFile=null;
+const $=id=>document.getElementById(id);
+function status(id,msg,type=""){const el=$(id);if(!el)return;el.textContent=msg;el.className="status "+type}
+function initials(n){return String(n||"").trim().charAt(0).toUpperCase()||"G"}
+function showPage(p){["homePage","searchPage","reelsPage","chatPage","profilePage","settingsPage"].forEach(id=>$(id).classList.toggle("hidden",id!==p));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));if(p==="reelsPage")loadReels();if(p==="profilePage")loadProfile()}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{showPage(b.dataset.page);if(b.id==="navPost")$("postText").focus()}));
+$("topSearchBtn").onclick=()=>showPage("searchPage");
+$("googleBtn").addEventListener("click",async()=>{status("authStatus","Opening Google...");try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){status("authStatus",e.message,"error")}});
+$("sendCodeBtn").addEventListener("click",async()=>{const phone=$("phoneInput").value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone)){status("authStatus","Enter valid phone.","error");return}try{status("authStatus","Preparing...");if(!recaptchaVerifier){recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await recaptchaVerifier.render()}confirmationResult=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);$("verifyArea").classList.remove("hidden");status("authStatus","Code sent.","success")}catch(e){status("authStatus",e.message,"error")}});
+$("verifyBtn").addEventListener("click",async()=>{const c=$("codeInput").value.trim();if(!confirmationResult||!c)return;try{await confirmationResult.confirm(c)}catch(e){status("authStatus",e.message,"error")}});
+async function logout(){await signOut(auth)} $("signOutBtn").addEventListener("click",logout); $("settingsSignOutBtn").addEventListener("click",logout);
+onAuthStateChanged(auth,async user=>{currentUser=user;if(user){$("authScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");await createOrUpdateProfile(user);await loadProfile();await loadFeed()}else{$("appScreen").classList.add("hidden");$("authScreen").classList.remove("hidden")}});
+async function createOrUpdateProfile(user){const ref=doc(db,"users",user.uid);const s=await getDoc(ref);if(!s.exists()){await setDoc(ref,{uid:user.uid,name:user.displayName||"Glovexa User",email:user.email||"",phone:user.phoneNumber||"",photoURL:user.photoURL||"",bio:"",country:"",createdAt:serverTimestamp()})}else{await setDoc(ref,{email:user.email||"",phone:user.phoneNumber||"",photoURL:user.photoURL||""},{merge:true})}}
+async function loadProfile(){if(!currentUser)return;try{const s=await getDoc(doc(db,"users",currentUser.uid));const d=s.exists()?s.data():{};const name=d.name||currentUser.displayName||"Glovexa User";$("profileName").textContent=name;$("profileEmail").textContent=d.email||"";$("profilePhone").textContent=d.phone||"";$("displayNameInput").value=name;$("bioInput").value=d.bio||"";$("countryInput").value=d.country||"";$("profileAvatar").textContent=initials(name);$("composerAvatar").textContent=initials(name);if(d.photoURL){const im=document.createElement("img");im.src=d.photoURL;$("profileAvatar").replaceChildren(im)}}catch(e){status("profileStatus",e.message,"error")}}
+$("saveProfileBtn").addEventListener("click",async()=>{if(!currentUser)return;const name=$("displayNameInput").value.trim();if(!name)return;try{await setDoc(doc(db,"users",currentUser.uid),{name,bio:$("bioInput").value.trim(),country:$("countryInput").value.trim(),updatedAt:serverTimestamp()},{merge:true});status("profileStatus","Profile saved.","success");await loadProfile()}catch(e){status("profileStatus",e.message,"error")}});
+$("fileInput").addEventListener("change",e=>{selectedFile=e.target.files[0]||null;$("selectedFile").textContent=selectedFile?`Selected: ${selectedFile.name}`:""});
+async function uploadToCloudinary(file){const fd=new FormData();fd.append("file",file);fd.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`,{method:"POST",body:fd});const d=await r.json();if(!d.secure_url)throw new Error(d.error?.message||"Upload failed");return{url:d.secure_url,type:d.resource_type}}
+$("publishBtn").addEventListener("click",async()=>{if(!currentUser)return;const text=$("postText").value.trim();if(!text&&!selectedFile){status("postStatus","Write something or add media.","error");return}$("publishBtn").disabled=true;status("postStatus","Publishing...");try{let mediaUrl="",mediaType="";if(selectedFile){status("postStatus","Uploading media...");const up=await uploadToCloudinary(selectedFile);mediaUrl=up.url;mediaType=up.type}const s=await getDoc(doc(db,"users",currentUser.uid));const u=s.exists()?s.data():{};await addDoc(collection(db,"posts"),{uid:currentUser.uid,authorName:u.name||currentUser.displayName||"Glovexa User",authorPhoto:u.photoURL||currentUser.photoURL||"",text,mediaUrl,mediaType,likes:0,likesBy:[],createdAt:serverTimestamp(),visibility:"public"});$("postText").value="";$("fileInput").value="";selectedFile=null;$("selectedFile").textContent="";status("postStatus","Published! 🌍","success");await loadFeed()}catch(e){status("postStatus",e.message,"error")}$("publishBtn").disabled=false});
+$("refreshBtn").addEventListener("click",loadFeed);
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderPost(p,id){const div=document.createElement("div");div.className="panel";const liked=currentUser&&(p.likesBy||[]).includes(currentUser.uid);const media=p.mediaUrl?(p.mediaType==="video"?`<video class="post-video" src="${esc(p.mediaUrl)}" controls playsinline></video>`:`<img class="post-image" src="${esc(p.mediaUrl)}">`):"";const time=p.createdAt?.toDate?p.createdAt.toDate().toLocaleString():"";div.innerHTML=`<div class="post-head"><div class="avatar">${p.authorPhoto?`<img src="${esc(p.authorPhoto)}">`:esc(initials(p.authorName))}</div><div><h3>${esc(p.authorName)}</h3><p class="muted">${esc(time)}</p></div></div><p style="white-space:pre-wrap;line-height:1.5">${esc(p.text)}</p>${media}<div class="post-actions"><button class="${liked?"liked":""}" data-like>❤️ ${p.likes||0}</button><button>💬 Comment</button><button>↗️ Share</button></div>`;div.querySelector("[data-like]").addEventListener("click",async()=>{if(!currentUser)return;const ref=doc(db,"posts",id);const now=(p.likesBy||[]).includes(currentUser.uid);try{if(now)await updateDoc(ref,{likes:increment(-1),likesBy:(p.likesBy||[]).filter(x=>x!==currentUser.uid)});else await updateDoc(ref,{likes:increment(1),likesBy:[...(p.likesBy||[]),currentUser.uid]});await loadFeed()}catch(e){alert(e.message)}});return div}
+async function loadFeed(){if(!currentUser)return;status("feedStatus","Loading...");try{const snap=await getDocs(query(collection(db,"posts"),orderBy("createdAt","desc"),limit(50)));postsCache=snap.docs.map(d=>({id:d.id,...d.data()}));const feed=$("feed");feed.replaceChildren();if(!postsCache.length){status("feedStatus","No posts yet. Be the first!");return}postsCache.forEach(p=>feed.appendChild(renderPost(p,p.id)));status("feedStatus",`${postsCache.length} posts`)}catch(e){status("feedStatus",e.message,"error")}}
+async function loadReels(){const box=$("reelsFeed");box.replaceChildren();const v=postsCache.filter(p=>p.mediaType==="video");if(!v.length){box.innerHTML=`<div class="panel"><p class="muted">No reels yet. Post a video from Home.</p></div>`;return}v.forEach(p=>box.appendChild(renderPost(p,p.id)))}
+$("searchBtn").addEventListener("click",async()=>{const t=$("searchInput").value.trim().toLowerCase();const box=$("searchResults");box.replaceChildren();if(!t)return;if(!postsCache.length)await loadFeed();const f=postsCache.filter(p=>(p.text||"").toLowerCase().includes(t)||(p.authorName||"").toLowerCase().includes(t));if(!f.length){box.innerHTML="<p class='muted'>No results.</p>";return}f.forEach(p=>box.appendChild(renderPost(p,p.id)))});
+$("aiBtn").addEventListener("click",async()=>{const msg=$("aiInput").value.trim();if(!msg)return;$("aiBtn").disabled=true;status("aiStatus","Glovexa AI is thinking...");try{const r=await fetch(`${BACKEND_URL}/api/chat`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg})});const d=await r.json();if(!r.ok)throw new Error(d.error||"AI failed");$("aiReply").textContent=d.reply;status("aiStatus","Done","success")}catch(e){status("aiStatus",e.message,"error")}$("aiBtn").disabled=false});
+</script>
+</body>
+</html>
