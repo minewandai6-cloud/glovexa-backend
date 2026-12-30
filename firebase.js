@@ -15,10 +15,7 @@ import {
   getFirestore
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-// =====================================
-// GLOVEXA FIREBASE CONFIGURATION
-// =====================================
-
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
   apiKey: "AIzaSyDlCbkPKjzdVBUlH6QNAvZNgID0ysRbG0E",
   authDomain: "golvexa-7ad03.firebaseapp.com",
@@ -29,39 +26,30 @@ const firebaseConfig = {
   measurementId: "G-D8QWPL1KMT"
 };
 
-// =====================================
 // INITIALIZE FIREBASE
-// =====================================
-
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// =====================================
-// GOOGLE AUTHENTICATION
-// =====================================
-
+// GOOGLE SIGN IN
 const googleProvider = new GoogleAuthProvider();
 
 googleProvider.setCustomParameters({
   prompt: "select_account"
 });
 
-export function googleLogin() {
-  return signInWithPopup(auth, googleProvider);
+export async function googleLogin() {
+  return await signInWithPopup(auth, googleProvider);
 }
 
-// =====================================
-// PHONE AUTHENTICATION
-// =====================================
-
+// PHONE SIGN IN
 let recaptchaVerifier = null;
+let recaptchaRenderPromise = null;
 
-export function setupRecaptcha(containerId) {
+export async function setupRecaptcha(containerId) {
   if (recaptchaVerifier) {
-    recaptchaVerifier.clear();
-    recaptchaVerifier = null;
+    return recaptchaRenderPromise;
   }
 
   recaptchaVerifier = new RecaptchaVerifier(
@@ -70,47 +58,47 @@ export function setupRecaptcha(containerId) {
     {
       size: "normal",
       callback: () => {
-        console.log("Glovexa reCAPTCHA verified");
+        console.log("Glovexa verification successful");
       },
       "expired-callback": () => {
-        console.log("reCAPTCHA expired. Please try again.");
+        console.log("Glovexa verification expired");
       }
     }
   );
 
-  return recaptchaVerifier.render();
+  try {
+    recaptchaRenderPromise = recaptchaVerifier.render();
+    return await recaptchaRenderPromise;
+  } catch (error) {
+    recaptchaVerifier.clear();
+    recaptchaVerifier = null;
+    recaptchaRenderPromise = null;
+    throw error;
+  }
 }
 
 export async function sendPhoneCode(phoneNumber) {
   if (!recaptchaVerifier) {
     await setupRecaptcha("recaptcha-container");
+  } else {
+    await recaptchaRenderPromise;
   }
 
-  return signInWithPhoneNumber(
+  return await signInWithPhoneNumber(
     auth,
     phoneNumber,
     recaptchaVerifier
   );
 }
 
-// =====================================
-// AUTHENTICATION STATE
-// =====================================
-
+// AUTH STATE
 export function watchAuth(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
-// =====================================
 // SIGN OUT
-// =====================================
-
 export function logout() {
   return signOut(auth);
 }
 
-// =====================================
-// FIREBASE STATUS
-// =====================================
-
-console.log("Glovexa Firebase initialized successfully.");
+console.log("Glovexa Firebase initialized.");
