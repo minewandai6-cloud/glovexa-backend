@@ -755,241 +755,302 @@ $("feed").addEventListener("click", async event => {
 
     if (button.dataset.comment) {
       $("comment-form-" + button.dataset.comment).classList.toggle("hidden");
-      await loadComments(button.dataset.comment);
+      await loadComments(butto      await loadComments(button.dataset.comment);
     }
 
     if (button.dataset.sendComment) {
-      const id = button.dataset.sendComment;
-      const input = $("comment-text-" + id);
+      const postId = button.dataset.sendComment;
+      const input = $("comment-text-" + postId);
       const text = input.value.trim();
 
       if (!text) return;
 
-      await addComment(currentUser, id, text);
-      input.value = "";
-      await loadComments(id);
-    }
-
-    if (button.dataset.edit) {
-      await startEdit(button.dataset.edit);
-    }
-
-    if (button.dataset.delete) {
-      if (confirm("Delete this post?")) {
-        await deletePost(button.dataset.delete);
-        await loadFeed();
+      if (currentUser.isAnonymous) {
+        alert("Sign in to comment.");
+        return;
       }
+
+      await addComment(postId, currentUser, text);
+      input.value = "";
+
+      await loadComments(postId);
     }
 
     if (button.dataset.subscribe) {
-      await subscribeCreator(button.dataset.subscribe);
+      const creatorId = button.dataset.subscribe;
+
+      if (creatorId === currentUser.uid) {
+        alert("You cannot subscribe to yourself.");
+        return;
+      }
+
+      if (currentUser.isAnonymous) {
+        alert("Sign in to subscribe.");
+        return;
+      }
+
+      const subscriptionRef = doc(
+        db,
+        "users",
+        currentUser.uid,
+        "subscriptions",
+        creatorId
+      );
+
+      const subscription = await getDoc(subscriptionRef);
+
+      if (subscription.exists()) {
+        await deleteDoc(subscriptionRef);
+        button.textContent = "Subscribe";
+        toast("Unsubscribed.");
+      } else {
+        await setDoc(subscriptionRef, {
+          creatorId,
+          createdAt: serverTimestamp()
+        });
+
+        button.textContent = "Subscribed";
+        toast("Creator subscribed.");
+      }
+    }
+
+    if (button.dataset.edit) {
+      const post = posts.find(p => p.id === button.dataset.edit);
+      if (!post) return;
+
+      const newText = prompt("Edit your post:", post.text || "");
+
+      if (newText === null) return;
+
+      await editPost(post.id, {text: newText});
+      await loadFeed();
+
+      toast("Post updated.");
+    }
+
+    if (button.dataset.delete) {
+      if (!confirm("Delete this post permanently?")) return;
+
+      await deletePost(button.dataset.delete);
+      await loadFeed();
+
+      toast("Post deleted.");
     }
 
   } catch (error) {
-    alert(error.message);
+    console.error(error);
+    alert("Action failed: " + error.message);
   }
 });
 
+// LIKE POST
 async function toggleLike(postId) {
   if (!currentUser || currentUser.isAnonymous) {
     alert("Sign in to like posts.");
     return;
   }
 
-  const id = `${postId}_${currentUser.uid}`;
-  const ref = doc(db, "likes", id);
-  const snap = await getDoc(ref);
+  const likeId = postId + "_" + currentUser.uid;
+  const likeRef = doc(db, "likes", likeId);
+  const existing = await getDoc(likeRef);
 
-  if (snap.exists()) {
-    await deleteDoc(ref);
+  if (existing.exists()) {
+    await deleteDoc(likeRef);
+    toast("Like removed.");
   } else {
-    await setDoc(ref, {
+    await setDoc(likeRef, {
       postId,
       userId: currentUser.uid,
       createdAt: serverTimestamp()
     });
-  }
-}
 
-async function loadComments(postId) {
-  const q = query(
-    collection(db, "comments"),
-    where("postId", "==", postId),
-    limit(30)
-  );
-
-  const snap = await getDocs(q);
-  const container = $("comments-" + postId);
-  container.innerHTML = "";
-
-  snap.forEach(item => {
-    const comment = item.data();
-    const p = document.createElement("p");
-    p.className = "small";
-    p.textContent = `${comment.userName || "User"}: ${comment.text || ""}`;
-    container.appendChild(p);
-  });
-}
-
-async function subscribeCreator(creatorId) {
-  if (!currentUser || currentUser.isAnonymous) {
-    alert("Sign in to subscribe.");
-    return;
+    toast("Post liked.");
   }
 
-  if (creatorId === currentUser.uid) return;
-
-  await setDoc(
-    doc(db, "users", currentUser.uid, "subscriptions", creatorId),
-    {
-      creatorId,
-      createdAt: serverTimestamp()
-    }
-  );
-
-  alert("Subscribed. Creator notifications require notification integration.");
-}
-
-async function startEdit(postId) {
-  const post = posts.find(p => p.id === postId);
-  if (!post) return;
-
-  const updated = prompt("Edit your post:", post.text || "");
-  if (updated === null) return;
-
-  await editPost(postId, {text: updated});
   await loadFeed();
 }
 
+// LOAD COMMENTS
+async function loadComments(postId) {
+  const container = $("comments-" + postId);
+  if (!container) return;
+
+  container.textContent = "Loading comments...";
+
+  try {
+    const commentsQuery = query(
+      collection(db, "comments"),
+      where("postId", "==", postId),
+      orderBy("createdAt", "asc"),
+      limit(50)
+    );
+
+    const snapshot = await getDocs(commentsQuery);
+
+    container.innerHTML = "";
+
+    if (snapshot.empty) {
+      container.textContent = "No comments yet.";
+      return;
+    }
+
+    snapshot.forEach(commentDoc => {
+      const comment = commentDoc.data();
+
+      const item = document.createElement("p");
+      item.textContent =
+        (comment.userName || "User") + ": " + (comment.text || "");
+
+      container.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error(error);
+    container.textContent = "Could not load comments.";
+  }
+}
+
+// MY POSTS
+window.loadMyPosts = async function() {
+  if (!currentUser) return;
+
+  const container = $("myPosts");
+  container.innerHTML = "Loading your posts...";
+
+  try {
+    const postsQuery = query(
+      collection(db, "posts"),
+      where("authorId", "==", currentUser.uid),
+      orderBy("createdAt", "desc"),
+      limit(50)
+    );
+
+    const snapshot = await getDocs(postsQuery);
+
+    container.innerHTML = "";
+
+    if (snapshot.empty) {
+      container.textContent = "You have not published any posts yet.";
+      return;
+    }
+
+    snapshot.forEach(postDoc => {
+      const post = postDoc.data();
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const text = document.createElement("p");
+      text.textContent = post.text || post.title || "";
+      card.appendChild(text);
+
+      if (post.mediaUrl && post.mediaType === "image") {
+        const image = document.createElement("img");
+        image.className = "post-media";
+        image.src = post.mediaUrl;
+        image.alt = "Post image";
+        card.appendChild(image);
+      }
+
+      if (post.mediaUrl && post.mediaType === "video") {
+        const video = document.createElement("video");
+        video.className = "post-media";
+        video.src = post.mediaUrl;
+        video.controls = true;
+        card.appendChild(video);
+      }
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "danger";
+      deleteButton.textContent = "Delete post";
+
+      deleteButton.onclick = async () => {
+        if (!confirm("Delete this post?")) return;
+
+        try {
+          await deletePost(postDoc.id);
+          await loadMyPosts();
+          await loadFeed();
+          toast("Post deleted.");
+        } catch (error) {
+          alert(error.message);
+        }
+      };
+
+      card.appendChild(deleteButton);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    container.textContent = "Could not load posts: " + error.message;
+  }
+};
+
+// SEARCH PEOPLE
 window.searchPeople = async function() {
   const term = $("searchInput").value.trim().toLowerCase();
   const results = $("searchResults");
-  results.innerHTML = "Searching...";
 
   if (!term) {
     results.textContent = "Enter a name or username.";
     return;
   }
 
+  results.textContent = "Searching...";
+
   try {
-    const q = query(
+    const peopleQuery = query(
       collection(db, "public_profiles"),
       orderBy("displayName"),
-      limit(50)
+      limit(100)
     );
 
-    const snap = await getDocs(q);
+    const snapshot = await getDocs(peopleQuery);
     results.innerHTML = "";
 
-    let count = 0;
+    let found = 0;
 
-    snap.forEach(item => {
-      const person = item.data();
+    snapshot.forEach(personDoc => {
+      const person = personDoc.data();
+
       const name = (person.displayName || "").toLowerCase();
       const username = (person.username || "").toLowerCase();
 
       if (name.includes(term) || username.includes(term)) {
-        const div = document.createElement("div");
-        div.className = "profile-head";
-        div.style.margin = "12px 0";
+        found++;
 
-        const img = document.createElement("img");
-        img.className = "avatar";
-        img.src = avatarUrl(person.photoURL);
+        const item = document.createElement("div");
+        item.className = "card";
 
-        const text = document.createElement("span");
-        text.textContent =
-          `${person.displayName || "Glovexa User"} ${person.username ? "@" + person.username : ""}`;
+        const heading = document.createElement("strong");
+        heading.textContent = person.displayName || "Glovexa User";
 
-        div.append(img, text);
-        results.appendChild(div);
-        count++;
+        const usernameText = document.createElement("p");
+        usernameText.className = "muted small";
+        usernameText.textContent = username ? "@" + username : "";
+
+        item.appendChild(heading);
+        item.appendChild(usernameText);
+        results.appendChild(item);
       }
     });
 
-    if (!count) {
+    if (!found) {
       results.textContent = "No matching profiles found.";
     }
 
   } catch (error) {
-    results.textContent = "Search error: " + error.message;
+    console.error(error);
+    results.textContent = "Search failed: " + error.message;
   }
 };
 
-window.loadMyPosts = async function() {
-  try {
-    const q = query(
-      collection(db, "posts"),
-      where("authorId", "==", currentUser.uid),
-      orderBy("createdAt", "desc"),
-      limit(30)
-    );
-
-    const snap = await getDocs(q);
-    $("myPosts").innerHTML = "";
-
-    snap.forEach(item => {
-      const post = item.data();
-      const div = document.createElement("div");
-      div.className = "card";
-      div.textContent = post.text || post.title || "Media post";
-      $("myPosts").appendChild(div);
-    });
-
-  } catch (error) {
-    $("myPosts").textContent =
-      "Could not load your posts: " + error.message;
-  }
-};
-
-window.loadReels = async function() {
-  const container = $("reelsList");
-  container.innerHTML = "Loading reels...";
-
-  try {
-    const q = query(
-      collection(db, "reels"),
-      orderBy("createdAt", "desc"),
-      limit(20)
-    );
-
-    const snap = await getDocs(q);
-    container.innerHTML = "";
-
-    snap.forEach(item => {
-      const reel = item.data();
-      const div = document.createElement("div");
-      div.className = "card";
-
-      if (reel.mediaUrl) {
-        const video = document.createElement("video");
-        video.src = reel.mediaUrl;
-        video.controls = true;
-        video.playsInline = true;
-        video.className = "post-media";
-        div.appendChild(video);
-      }
-
-      const caption = document.createElement("p");
-      caption.textContent = reel.caption || "";
-      div.appendChild(caption);
-      container.appendChild(div);
-    });
-
-    if (!snap.size) {
-      container.textContent = "No reels available yet.";
-    }
-
-  } catch (error) {
-    container.textContent =
-      "Reels are not ready: " + error.message;
-  }
-};
-
+// PUBLISH STORY
 window.publishStory = async function() {
   try {
     if (!currentUser || currentUser.isAnonymous) {
-      alert("Sign in to publish a story.");
+      alert("Sign in to publish stories.");
       return;
     }
 
@@ -997,19 +1058,22 @@ window.publishStory = async function() {
     const file = $("storyFile").files[0];
 
     if (!text && !file) {
-      alert("Write something or select a photo/video.");
+      alert("Write a story or select media.");
       return;
     }
 
-    $("storyStatus").textContent = "Publishing story...";
+    $("storyStatus").textContent = "Uploading story...";
 
     let media = null;
-    if (file) media = await uploadMedia(file);
+
+    if (file) {
+      media = await uploadMedia(file);
+    }
 
     await setDoc(doc(collection(db, "stories")), {
-      userId: currentUser.uid,
-      userName: profile.displayName || "Glovexa User",
-      userPhotoURL: profile.photoURL || "",
+      authorId: currentUser.uid,
+      authorName: profile.displayName || "Glovexa User",
+      authorPhotoURL: profile.photoURL || "",
       text,
       mediaUrl: media?.url || "",
       mediaType: media?.type || "text",
@@ -1022,105 +1086,196 @@ window.publishStory = async function() {
     $("storyStatus").textContent = "Story published.";
 
     await loadStories();
+    toast("Story shared.");
 
   } catch (error) {
+    console.error(error);
     $("storyStatus").textContent =
       "Story failed: " + error.message;
   }
 };
 
-async function loadStories() {
+// LOAD STORIES
+window.loadStories = async function() {
+  const container = $("storiesList");
+  container.innerHTML = "Loading stories...";
+
   try {
-    const q = query(
+    const storiesQuery = query(
       collection(db, "stories"),
+      where("expiresAt", ">", new Date()),
+      orderBy("expiresAt", "asc"),
+      limit(50)
+    );
+
+    const snapshot = await getDocs(storiesQuery);
+    container.innerHTML = "";
+
+    if (snapshot.empty) {
+      container.textContent = "No active stories yet.";
+      return;
+    }
+
+    snapshot.forEach(storyDoc => {
+      const story = storyDoc.data();
+
+      const item = document.createElement("div");
+      item.className = "story";
+
+      const image = document.createElement("img");
+      image.src = avatarUrl(story.authorPhotoURL);
+      image.alt = "Story creator";
+
+      const name = document.createElement("div");
+      name.textContent = story.authorName || "User";
+
+      item.appendChild(image);
+      item.appendChild(name);
+
+      item.onclick = () => {
+        const content = story.text || "Story";
+        alert(content);
+      };
+
+      container.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error(error);
+    container.textContent = "Could not load stories: " + error.message;
+  }
+};
+
+// LOAD REELS
+window.loadReels = async function() {
+  const container = $("reelsList");
+  container.innerHTML = "Loading reels...";
+
+  try {
+    const reelsQuery = query(
+      collection(db, "reels"),
       orderBy("createdAt", "desc"),
       limit(30)
     );
 
-    const snap = await getDocs(q);
-    $("storiesList").innerHTML = "";
+    const snapshot = await getDocs(reelsQuery);
 
-    snap.forEach(item => {
-      const story = item.data();
+    container.innerHTML = "";
 
-      if (
-        story.expiresAt?.toDate &&
-        story.expiresAt.toDate() < new Date()
-      ) return;
+    if (snapshot.empty) {
+      container.textContent = "No reels available yet.";
+      return;
+    }
 
-      const div = document.createElement("div");
-      div.className = "story";
+    snapshot.forEach(reelDoc => {
+      const reel = reelDoc.data();
 
-      const img = document.createElement("img");
-      img.src = avatarUrl(story.userPhotoURL);
+      const card = document.createElement("div");
+      card.className = "card";
 
-      const name = document.createElement("div");
-      name.textContent = story.userName || "User";
+      const video = document.createElement("video");
+      video.className = "post-media";
+      video.src = reel.mediaUrl || "";
+      video.controls = true;
+      video.playsInline = true;
 
-      div.append(img, name);
-      $("storiesList").appendChild(div);
+      const description = document.createElement("p");
+      description.textContent = reel.text || "";
+
+      card.appendChild(video);
+      card.appendChild(description);
+      container.appendChild(card);
     });
 
   } catch (error) {
-    console.error("Stories:", error);
+    console.error(error);
+    container.textContent = "Could not load reels: " + error.message;
   }
-}
+};
 
+// GL OVEXA AI
 window.askAI = async function() {
   const question = $("aiQuestion").value.trim();
-  if (!question) return;
 
-  $("aiStatus").textContent = "AI is thinking...";
+  if (!question) {
+    alert("Enter your question.");
+    return;
+  }
 
-  const userMessage = document.createElement("p");
-  userMessage.textContent = "You: " + question;
-  $("aiMessages").appendChild(userMessage);
+  const messages = $("aiMessages");
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "card";
+  userMessage.textContent = question;
+  messages.appendChild(userMessage);
 
   $("aiQuestion").value = "";
+  $("aiStatus").textContent = "Glovexa AI is thinking...";
 
   try {
     const response = await fetch(AI_ENDPOINT, {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({message: question})
     });
 
-    const result = await response.json();
+    const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "AI request failed.");
+      throw new Error(data.error || "AI request failed.");
     }
 
-    const answer =
-      result.reply ||
-      result.output_text ||
-      result.message ||
-      "No answer received.";
+    const answer = document.createElement("div");
+    answer.className = "card";
+    answer.textContent = data.reply || "No response received.";
 
-    const p = document.createElement("p");
-    const strong = document.createElement("strong");
-    strong.textContent = "Glovexa AI: ";
-
-    p.append(strong, document.createTextNode(answer));
-    $("aiMessages").appendChild(p);
-
+    messages.appendChild(answer);
     $("aiStatus").textContent = "";
 
   } catch (error) {
-    $("aiStatus").textContent = "AI error: " + error.message;
+    console.error(error);
+    $("aiStatus").textContent =
+      "AI connection failed: " + error.message;
   }
 };
 
+// LOGOUT
 window.logoutUser = async function() {
   if (!confirm("Are you sure you want to log out?")) return;
 
   try {
     await logout();
   } catch (error) {
-    alert(error.message);
+    alert("Logout failed: " + error.message);
   }
 };
 
+// NOTIFICATION NAVIGATION
+window.openNotifications = function() {
+  showPage("notifications");
+};
+
+// TOAST MESSAGE
+function toast(text) {
+  console.log("Glovexa:", text);
+}
+
+// INTERNET STATUS
+window.addEventListener("online", () => {
+  console.log("Glovexa is online.");
+});
+
+window.addEventListener("offline", () => {
+  console.log("Glovexa is offline.");
+});
+
+// INITIALIZATION
+window.loadFeed = loadFeed;
+
+console.log("Glovexa application initialized.");
+
 </script>
 </body>
-</html>      
+</html>
