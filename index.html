@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,1277 +6,957 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0866ff">
 <meta name="description" content="Glovexa — Connect with the whole world.">
-<title>Glovexa</title>
+<link rel="manifest" href="./manifest.json">
+<title>Glovexa — Connect with the whole world</title>
 
 <style>
 :root {
   --blue:#0866ff;
-  --dark:#12305a;
-  --light:#eef5ff;
-  --white:#fff;
-  --border:#e2e9f2;
-  --text:#172b4d;
-  --muted:#718096;
+  --blue-dark:#064bc0;
+  --bg:#f4f7fb;
+  --white:#ffffff;
+  --text:#172033;
+  --muted:#758198;
+  --border:#e5eaf2;
+  --shadow:0 5px 24px rgba(20,45,90,.07);
 }
-* {box-sizing:border-box}
-body {
+*{box-sizing:border-box}
+body{
   margin:0;
-  font-family:Arial,sans-serif;
-  background:#f4f7fb;
+  background:var(--bg);
   color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
 }
-button,input,textarea,select {font:inherit}
-button {
-  border:0;
-  border-radius:10px;
-  padding:11px 15px;
-  background:var(--blue);
-  color:white;
-  cursor:pointer;
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#app{min-height:100vh}
+.topbar{
+  height:64px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;position:sticky;top:0;z-index:20;
 }
-button:disabled {opacity:.5}
-input,textarea,select {
-  width:100%;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  margin:6px 0 12px;
-  background:white;
+.brand{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:800;color:var(--blue)}
+.globe{
+  width:36px;height:36px;border-radius:50%;background:var(--blue);
+  color:white;display:grid;place-items:center;font-size:22px;
 }
-textarea {resize:vertical;min-height:90px}
-.hidden {display:none!important}
-.muted {color:var(--muted)}
-.small {font-size:12px}
-header {
-  background:white;
-  border-bottom:1px solid var(--border);
-  padding:12px 16px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  position:sticky;
-  top:0;
-  z-index:10;
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  border:0;background:#f0f5ff;color:var(--blue);
+  width:39px;height:39px;border-radius:50%;font-size:18px;
 }
-.logo {
-  color:var(--blue);
-  font-size:24px;
-  font-weight:bold;
+.layout{
+  max-width:1250px;margin:auto;display:grid;
+  grid-template-columns:220px minmax(0,650px) 260px;gap:20px;
+  padding:20px 14px 90px;
 }
-main {
-  max-width:750px;
-  margin:15px auto 90px;
-  padding:0 12px;
+.sidebar,.rightbar{position:sticky;top:82px;height:max-content}
+.panel,.card{
+  background:white;border:1px solid var(--border);
+  border-radius:15px;padding:16px;margin-bottom:14px;
+  box-shadow:var(--shadow);
 }
-.card {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:15px;
-  padding:15px;
-  margin-bottom:13px;
+.nav-item{
+  display:flex;align-items:center;gap:13px;width:100%;
+  padding:13px;border:0;border-radius:10px;background:white;
+  text-align:left;color:#536078;font-weight:600;margin:3px 0;
 }
-.page-title {font-size:22px;margin:8px 0 16px}
-.auth {
-  max-width:420px;
-  margin:45px auto;
-  padding:20px;
+.nav-item.active,.nav-item:hover{background:#eaf2ff;color:var(--blue)}
+.nav-icon{font-size:20px;width:25px;text-align:center}
+.primary{
+  background:var(--blue);color:white;border:0;border-radius:10px;
+  padding:11px 16px;font-weight:700;
 }
-.auth h1 {color:var(--blue);text-align:center}
-.primary {background:var(--blue)}
-.secondary {background:#eaf2ff;color:var(--blue)}
-.danger {background:#e53935}
-.profile-head {
-  display:flex;
-  align-items:center;
-  gap:12px;
+.primary:hover{background:var(--blue-dark)}
+.secondary{
+  background:#edf3ff;color:var(--blue);border:0;
+  border-radius:9px;padding:9px 13px;font-weight:700;
 }
-.avatar {
-  width:45px;
-  height:45px;
-  border-radius:50%;
-  object-fit:cover;
-  background:#dbeafe;
+.danger{background:#fff0f0;color:#d33}
+input,textarea,select{
+  width:100%;padding:12px;border:1px solid var(--border);
+  border-radius:10px;background:white;outline:none;margin:5px 0 12px;
 }
-.post-media {
-  width:100%;
-  max-height:500px;
-  object-fit:contain;
-  border-radius:12px;
-  background:#101828;
-  margin-top:10px;
+input:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:100px;resize:vertical}
+h2{font-size:21px;margin:0 0 15px}
+h3{font-size:16px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:13px}
+.auth-wrap{
+  min-height:100vh;display:grid;place-items:center;padding:20px;
+  background:linear-gradient(135deg,#eaf2ff,#fff);
 }
-.post-actions {
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
-  margin-top:12px;
+.auth-card{
+  background:white;padding:28px;border-radius:20px;
+  width:min(420px,100%);box-shadow:var(--shadow);
 }
-.post-actions button {
-  background:#eef4ff;
-  color:#1456b8;
-  padding:9px 11px;
+.auth-card .brand{justify-content:center;margin-bottom:20px}
+.auth-card h2{text-align:center}
+.auth-card button{width:100%;margin:6px 0}
+.user-row{display:flex;align-items:center;gap:10px}
+.avatar{
+  width:42px;height:42px;border-radius:50%;object-fit:cover;
+  background:#dce8ff;display:grid;place-items:center;
+  color:var(--blue);font-weight:bold;flex-shrink:0;
 }
-.bottom-nav {
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  z-index:20;
-  background:white;
-  border-top:1px solid var(--border);
-  display:flex;
-  justify-content:space-around;
-  padding:8px 2px;
+.avatar.small{width:34px;height:34px}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.post-text{white-space:pre-wrap;line-height:1.55;margin:12px 0}
+.post-actions{display:flex;gap:7px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:12px}
+.post-actions button{
+  border:0;background:#f3f6fb;padding:9px 12px;
+  border-radius:9px;color:#536078;
 }
-.bottom-nav button {
-  background:transparent;
-  color:#52647c;
-  padding:7px 5px;
-  font-size:11px;
+.post-actions button:hover{color:var(--blue)}
+.story-row{display:flex;gap:13px;overflow-x:auto;padding:5px 0 12px}
+.story{min-width:65px;text-align:center;font-size:12px}
+.story .avatar{width:58px;height:58px;border:3px solid var(--blue);margin:auto auto 5px}
+.feed-image{width:100%;max-height:450px;object-fit:contain;border-radius:10px;background:#f1f3f8}
+.page{display:none}
+.page.active{display:block}
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:white;border-top:1px solid var(--border);
+  justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));
+  z-index:30;
 }
-.bottom-nav button.active {color:var(--blue);font-weight:bold}
-.story-row {
-  display:flex;
-  gap:12px;
-  overflow-x:auto;
-  padding:8px 0;
+.bottom-nav button{
+  border:0;background:none;color:#738098;font-size:11px;
+  display:grid;gap:4px;justify-items:center;
 }
-.story {
-  min-width:70px;
-  text-align:center;
-  font-size:12px;
+.bottom-nav button span{font-size:21px}
+.bottom-nav button.active{color:var(--blue)}
+#toast{
+  position:fixed;bottom:85px;left:50%;transform:translateX(-50%);
+  background:#172033;color:white;padding:12px 18px;border-radius:10px;
+  z-index:100;display:none;max-width:90%;text-align:center;
 }
-.story img {
-  width:58px;
-  height:58px;
-  border-radius:50%;
-  object-fit:cover;
-  border:3px solid var(--blue);
+#recaptcha-container{margin:8px 0}
+@media(max-width:900px){
+  .layout{grid-template-columns:190px minmax(0,1fr)}
+  .rightbar{display:none}
 }
-.section-label {font-weight:bold;margin-bottom:8px}
-#message {margin:10px 0;color:#b42318;font-size:13px}
-#status {font-size:13px;color:var(--muted)}
-footer {text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(min-width:700px) {
-  main {margin-top:25px}
+@media(max-width:650px){
+  .layout{display:block;padding:12px 9px 90px}
+  .sidebar{display:none}
+  .topbar{padding:0 12px}
+  .bottom-nav{display:flex}
+  .card,.panel{padding:13px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <div class="logo">🌍 Glovexa</div>
-  <div>
-    <button class="secondary" onclick="showPage('notifications')">🔔</button>
-    <button class="secondary" onclick="showPage('settings')">⚙️</button>
+<div id="auth-screen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand"><div class="globe">🌍</div> GLOVEXA</div>
+    <h2>Connect with the whole world.</h2>
+    <p class="muted" style="text-align:center">Sign in to your Glovexa account.</p>
+
+    <button class="primary" id="google-login">Continue with Google</button>
+
+    <div style="text-align:center;margin:12px">OR</div>
+
+    <label>Phone number (include country code)</label>
+    <input id="phone-number" placeholder="+2547XXXXXXXX" type="tel">
+    <div id="recaptcha-container"></div>
+    <button class="secondary" id="send-code">Send verification code</button>
+
+    <div id="phone-code-area" class="hidden">
+      <input id="phone-code" placeholder="Enter SMS verification code">
+      <button class="primary" id="verify-code">Verify and sign in</button>
+    </div>
+
+    <p class="muted" id="auth-message" style="text-align:center"></p>
+    <p class="muted" style="text-align:center">
+      By continuing, you agree to use Glovexa responsibly.
+    </p>
   </div>
-</header>
+</div>
 
-<section id="authScreen" class="auth card">
-  <h1>🌍 Glovexa</h1>
-  <p style="text-align:center">Connect with the whole world.</p>
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand"><div class="globe">🌍</div> Glovexa</div>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="showPage('search')" title="Search">⌕</button>
+      <button class="icon-btn" onclick="showNotifications()" title="Notifications">🔔</button>
+      <button class="icon-btn" onclick="showPage('profile')" title="Profile">👤</button>
+    </div>
+  </header>
 
-  <div id="message"></div>
-
-  <button style="width:100%" onclick="loginGoogle()">
-    Continue with Google
-  </button>
-
-  <hr style="border:0;border-top:1px solid #eee;margin:20px 0">
-
-  <label>Phone number</label>
-  <input id="phoneNumber" placeholder="+2547XXXXXXXX">
-
-  <div id="recaptcha-container"></div>
-
-  <button class="secondary" style="width:100%" onclick="sendCode()">
-    Send verification code
-  </button>
-
-  <div id="otpArea" class="hidden">
-    <input id="otpCode" placeholder="Enter verification code">
-    <button style="width:100%" onclick="verifyCode()">Verify phone</button>
-  </div>
-
-  <p style="text-align:center">Or</p>
-  <button class="secondary" style="width:100%" onclick="loginGuest()">
-    Continue as guest
-  </button>
-
-  <p class="small muted" style="text-align:center">
-    Guest accounts have limited publishing permissions.
-  </p>
-</section>
-
-<section id="appScreen" class="hidden">
-
-<main>
-
-  <section id="homePage" class="page">
-    <h2 class="page-title">Whole Earth 🌍</h2>
-
-    <div class="card">
-      <div class="section-label">Stories · 24 hours</div>
-      <div id="storiesList" class="story-row">
-        <div class="muted small">Stories will appear here.</div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="panel">
+        <button class="nav-item active" data-page="home" onclick="showPage('home')"><span class="nav-icon">🏠</span> Home</button>
+        <button class="nav-item" data-page="search" onclick="showPage('search')"><span class="nav-icon">🔎</span> Search</button>
+        <button class="nav-item" data-page="post" onclick="showPage('post')"><span class="nav-icon">➕</span> Create post</button>
+        <button class="nav-item" data-page="reels" onclick="showPage('reels')"><span class="nav-icon">🎬</span> Reels</button>
+        <button class="nav-item" data-page="chat" onclick="showPage('chat')"><span class="nav-icon">💬</span> Chat</button>
+        <button class="nav-item" data-page="profile" onclick="showPage('profile')"><span class="nav-icon">👤</span> Profile</button>
+        <button class="nav-item" data-page="ai" onclick="showPage('ai')"><span class="nav-icon">✨</span> Glovexa AI</button>
+        <button class="nav-item" onclick="installApp()"><span class="nav-icon">📲</span> Install</button>
+        <button class="nav-item" onclick="logoutUser()"><span class="nav-icon">🚪</span> Log out</button>
       </div>
-      <button class="secondary" onclick="showPage('stories')">Create a story</button>
-    </div>
+    </aside>
 
-    <div class="card">
-      <div class="section-label">Worldwide feed</div>
-      <button class="secondary" onclick="loadFeed()">↻ Refresh feed</button>
-      <p id="feedStatus" class="muted small"></p>
-    </div>
-
-    <div id="feed"></div>
-  </section>
-
-  <section id="searchPage" class="page hidden">
-    <h2 class="page-title">Discover the world</h2>
-    <div class="card">
-      <input id="searchInput" placeholder="Search people by username or name">
-      <button onclick="searchPeople()">Search people</button>
-      <div id="searchResults"></div>
-    </div>
-  </section>
-
-  <section id="postPage" class="page hidden">
-    <h2 class="page-title">Create a post</h2>
-    <div class="card">
-      <textarea id="postText" placeholder="What would you like to share with the world?"></textarea>
-
-      <label>Photo, video or audio</label>
-      <input id="postFile" type="file" accept="image/*,video/*,audio/*">
-
-      <label>Post visibility</label>
-      <select id="postPrivacy">
-        <option value="public">Public worldwide</option>
-        <option value="followers">Followers</option>
-        <option value="private">Private</option>
-      </select>
-
-      <button id="publishButton" style="width:100%" onclick="publishPost()">
-        Publish post
-      </button>
-      <p id="uploadStatus" class="muted small"></p>
-    </div>
-  </section>
-
-  <section id="reelsPage" class="page hidden">
-    <h2 class="page-title">Glovexa Reels</h2>
-    <p class="muted">Discover short videos from around the world.</p>
-    <div id="reelsList"></div>
-  </section>
-
-  <section id="chatPage" class="page hidden">
-    <h2 class="page-title">Messages</h2>
-    <div class="card">
-      <p>Private and group messaging will be connected to Glovexa's chat backend.</p>
-      <p class="muted small">The messaging interface is not connected yet.</p>
-    </div>
-  </section>
-
-  <section id="profilePage" class="page hidden">
-    <h2 class="page-title">My profile</h2>
-    <div class="card">
-      <div class="profile-head">
-        <img id="myAvatar" class="avatar" alt="Profile picture">
-        <div>
-          <strong id="myName">Glovexa User</strong>
-          <div id="myUsername" class="muted small"></div>
+    <main>
+      <section id="page-home" class="page active">
+        <div class="card">
+          <h2>Whole Earth 🌍</h2>
+          <p class="muted">Discover public posts from around the world.</p>
+          <div class="story-row" id="story-list">
+            <div class="story"><div class="avatar">+</div>Create story</div>
+          </div>
+          <button class="secondary" onclick="showPage('post')">Create a post</button>
         </div>
+        <div id="feed"></div>
+      </section>
+
+      <section id="page-search" class="page">
+        <div class="card">
+          <h2>Discover people</h2>
+          <input id="search-input" placeholder="Search usernames or people">
+          <button class="primary" onclick="searchPeople()">Search</button>
+          <div id="search-results"></div>
+        </div>
+      </section>
+
+      <section id="page-post" class="page">
+        <div class="card">
+          <h2>Create a post</h2>
+          <textarea id="post-text" placeholder="What would you like to share with the world?"></textarea>
+          <label>Post visibility</label>
+          <select id="post-privacy">
+            <option value="public">Public — Whole world</option>
+            <option value="followers">Followers</option>
+            <option value="private">Private</option>
+          </select>
+          <button class="primary" id="publish-post">Publish post</button>
+          <p class="muted">This first publishing screen supports text posts. Photo, video and music uploads need a configured media-upload service.</p>
+        </div>
+      </section>
+
+      <section id="page-reels" class="page">
+        <div class="card">
+          <h2>Reels 🎬</h2>
+          <p class="muted">Discover short videos shared on Glovexa.</p>
+          <div id="reel-list"></div>
+        </div>
+      </section>
+
+      <section id="page-chat" class="page">
+        <div class="card">
+          <h2>Messages 💬</h2>
+          <p class="muted">Start a conversation by searching for a person.</p>
+          <div id="chat-status">Select a person from Search to start a chat.</div>
+          <div id="chat-window" class="hidden">
+            <div id="chat-title"></div>
+            <div id="messages" style="height:300px;overflow:auto;border:1px solid var(--border);padding:10px;border-radius:10px;margin:10px 0"></div>
+            <textarea id="message-text" placeholder="Write a message..." style="min-height:65px"></textarea>
+            <button class="primary" onclick="sendCurrentMessage()">Send message</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-profile" class="page">
+        <div class="card">
+          <div class="user-row">
+            <div class="avatar" id="profile-avatar">G</div>
+            <div>
+              <h2 id="profile-name">Your profile</h2>
+              <p class="muted" id="profile-email"></p>
+            </div>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
+          <h3>Edit your profile</h3>
+          <label>Display name</label>
+          <input id="edit-name" placeholder="Your name">
+          <label>Username</label>
+          <input id="edit-username" placeholder="Choose a username">
+          <label>Bio</label>
+          <textarea id="edit-bio" placeholder="Tell the world about yourself"></textarea>
+          <label>Country</label>
+          <input id="edit-country" placeholder="Your country">
+          <label>Website</label>
+          <input id="edit-website" placeholder="https://">
+          <button class="primary" onclick="saveProfile()">Save profile</button>
+          <button class="secondary" onclick="loadMyPosts()">My posts</button>
+          <div id="my-posts"></div>
+        </div>
+      </section>
+
+      <section id="page-ai" class="page">
+        <div class="card">
+          <h2>✨ Glovexa AI</h2>
+          <p class="muted">Ask questions and get help from your AI assistant.</p>
+          <div id="ai-messages" style="min-height:180px;max-height:400px;overflow:auto"></div>
+          <textarea id="ai-input" placeholder="Ask Glovexa AI..." style="min-height:70px"></textarea>
+          <button class="primary" onclick="askAI()">Send to AI</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="rightbar">
+      <div class="panel">
+        <h3>Glovexa</h3>
+        <p class="muted">Connect with people, discover ideas and share your world.</p>
       </div>
+      <div class="panel">
+        <h3>Quick access</h3>
+        <button class="nav-item" onclick="showPage('ai')">✨ Ask Glovexa AI</button>
+        <button class="nav-item" onclick="showPage('search')">🌍 Discover people</button>
+        <button class="nav-item" onclick="showPage('post')">✍️ Share something</button>
+      </div>
+    </aside>
+  </div>
 
-      <p id="myBio" class="muted"></p>
-      <p id="myCountry" class="muted small"></p>
+  <nav class="bottom-nav">
+    <button class="active" data-page="home" onclick="showPage('home')"><span>🏠</span>Home</button>
+    <button data-page="search" onclick="showPage('search')"><span>🔎</span>Search</button>
+    <button data-page="post" onclick="showPage('post')"><span>➕</span>Post</button>
+    <button data-page="reels" onclick="showPage('reels')"><span>🎬</span>Reels</button>
+    <button data-page="chat" onclick="showPage('chat')"><span>💬</span>Chat</button>
+    <button data-page="profile" onclick="showPage('profile')"><span>👤</span>Me</button>
+  </nav>
+</div>
 
-      <button onclick="showPage('editProfile')">Edit profile</button>
-      <button class="secondary" onclick="loadMyPosts()">My posts</button>
-    </div>
-    <div id="myPosts"></div>
-  </section>
-
-  <section id="editProfilePage" class="page hidden">
-    <h2 class="page-title">Edit profile</h2>
-    <div class="card">
-      <label>Display name</label>
-      <input id="editName">
-
-      <label>Username</label>
-      <input id="editUsername">
-
-      <label>Bio</label>
-      <textarea id="editBio"></textarea>
-
-      <label>Country</label>
-      <input id="editCountry">
-
-      <label>Website</label>
-      <input id="editWebsite">
-
-      <label>Profile picture URL</label>
-      <input id="editPhoto" placeholder="https://...">
-
-      <button style="width:100%" onclick="saveProfile()">Save profile</button>
-    </div>
-  </section>
-
-  <section id="storiesPage" class="page hidden">
-    <h2 class="page-title">Create a story</h2>
-    <div class="card">
-      <p>Stories are designed to disappear after 24 hours.</p>
-      <textarea id="storyText" placeholder="Share a moment..."></textarea>
-      <input id="storyFile" type="file" accept="image/*,video/*">
-      <button onclick="publishStory()">Share story</button>
-      <p id="storyStatus" class="muted small"></p>
-    </div>
-  </section>
-
-  <section id="aiPage" class="page hidden">
-    <h2 class="page-title">Glovexa AI ✨</h2>
-    <div class="card">
-      <p>Ask Glovexa AI a question.</p>
-      <div id="aiMessages"></div>
-      <textarea id="aiQuestion" placeholder="Ask anything..."></textarea>
-      <button onclick="askAI()">Send to AI</button>
-      <p id="aiStatus" class="muted small"></p>
-    </div>
-  </section>
-
-  <section id="livePage" class="page hidden">
-    <h2 class="page-title">Glovexa LIVE 🔴</h2>
-    <div class="card">
-      <p>LIVE streaming requires a streaming service and secure server integration.</p>
-      <p class="muted small">The LIVE interface is prepared, but broadcasting is not connected yet.</p>
-    </div>
-  </section>
-
-  <section id="notificationsPage" class="page hidden">
-    <h2 class="page-title">Notifications</h2>
-    <div class="card">
-      <p>Creator subscription notifications and other alerts will appear here when notification services are connected.</p>
-    </div>
-  </section>
-
-  <section id="settingsPage" class="page hidden">
-    <h2 class="page-title">Glovexa settings</h2>
-    <div class="card">
-      <button class="secondary" onclick="showPage('profile')">My profile</button>
-      <button class="secondary" onclick="showPage('ai')">Glovexa AI</button>
-      <button class="secondary" onclick="showPage('live')">LIVE</button>
-      <button class="danger" onclick="logoutUser()">Log out</button>
-    </div>
-  </section>
-
-</main>
-
-<nav class="bottom-nav">
-  <button class="active" onclick="showPage('home')">🏠<br>Home</button>
-  <button onclick="showPage('search')">🔎<br>Search</button>
-  <button onclick="showPage('post')">➕<br>Post</button>
-  <button onclick="showPage('reels')">▶️<br>Reels</button>
-  <button onclick="showPage('chat')">💬<br>Chat</button>
-  <button onclick="showPage('profile')">👤<br>Profile</button>
-</nav>
-
-</section>
-
-<footer>Glovexa · Connect with the whole world.</footer>
+<div id="toast"></div>
 
 <script type="module">
-
 import {
-  auth,
-  db,
-  googleLogin,
-  guestLogin,
-  setupRecaptcha,
-  sendPhoneCode,
-  watchAuth,
-  logout
+  googleLogin, setupRecaptcha, sendPhoneCode,
+  watchAuth, logout, authReady
 } from "./firebase.js";
 
 import {
-  createUserAccount,
-  updatePublicProfile,
-  createPost,
-  editPost,
-  deletePost,
-  getPublicPosts,
-  addComment
+  createUserAccount, updatePublicProfile, getPublicProfile,
+  searchProfiles, createPost, editPost, deletePost,
+  getPublicPosts, getUserPosts, likePost, unlikePost,
+  hasLikedPost, addComment, getComments, savePost,
+  followUser, unfollowUser, isFollowing,
+  createStory, getActiveStories, createReel, getReels,
+  createDirectThread, sendMessage, listenToMessages,
+  listenToPublicPosts
 } from "./firestore.js";
 
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  query,
-  where,
-  orderBy,
-  limit,
-  setDoc,
-  deleteDoc,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-const CLOUD_NAME = "v1xzwtfc";
-const UPLOAD_PRESET = "glovexa_unsigned";
-const AI_ENDPOINT = "https://glovexa-ai-backend-202.onrender.com/api/chat";
+const AI_URL = "https://glovexa-ai-backend-202.onrender.com/api/chat";
 
 let currentUser = null;
-let phoneConfirmation = null;
-let profile = {};
-let posts = [];
-let editingPostId = null;
+let currentProfile = {};
+let confirmation = null;
+let recaptcha = null;
+let activeThread = null;
+let messageUnsubscribe = null;
+let postsCache = [];
 
 const $ = id => document.getElementById(id);
 
-function message(text) {
-  $("message").textContent = text;
+function toast(message) {
+  const box = $("toast");
+  box.textContent = message;
+  box.style.display = "block";
+  setTimeout(() => box.style.display = "none", 3200);
+}
+
+function errorMessage(error) {
+  console.error(error);
+  toast(error?.message || "Something went wrong. Please try again.");
 }
 
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
 }
 
-function avatarUrl(url) {
-  return url || "https://placehold.co/100x100?text=User";
+function photo(user) {
+  return user?.photoURL || "";
+}
+
+function avatarHTML(url, name="G") {
+  if (url) return `<img class="avatar" src="${safe(url)}" alt="" onerror="this.style.display='none'">`;
+  return `<div class="avatar">${safe((name || "G").slice(0,1).toUpperCase())}</div>`;
 }
 
 window.showPage = function(page) {
-  document.querySelectorAll(".page").forEach(el => el.classList.add("hidden"));
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+  $("page-" + page)?.classList.add("active");
 
-  const target = $(page + "Page");
-  if (target) target.classList.remove("hidden");
-
-  document.querySelectorAll(".bottom-nav button").forEach(btn => btn.classList.remove("active"));
+  document.querySelectorAll("[data-page]").forEach(el => {
+    el.classList.toggle("active", el.dataset.page === page);
+  });
 
   if (page === "home") loadFeed();
-  if (page === "profile") loadMyPosts();
   if (page === "reels") loadReels();
-  if (page === "stories") loadStories();
+  if (page === "profile") fillProfile();
 };
 
-window.loginGoogle = async function() {
+async function ensureAccount(user) {
   try {
-    message("Connecting to Google...");
-    await googleLogin();
+    await createUserAccount(user, {
+      displayName: user.displayName || "Glovexa User",
+      email: user.email || "",
+      phoneNumber: user.phoneNumber || "",
+      photoURL: user.photoURL || ""
+    });
   } catch (error) {
-    message(error.message);
+    console.error("Account setup:", error);
   }
-};
 
-window.loginGuest = async function() {
   try {
-    message("Creating guest account...");
-    await guestLogin();
+    currentProfile = await getPublicProfile(user.uid) || {};
   } catch (error) {
-    message(error.message);
+    console.error("Profile loading:", error);
+    currentProfile = {};
   }
-};
 
-window.sendCode = async function() {
+  fillProfile();
+}
+
+function fillProfile() {
+  if (!currentUser) return;
+
+  const name = currentProfile.displayName ||
+    currentUser.displayName || "Glovexa User";
+
+  $("profile-name").textContent = name;
+  $("profile-email").textContent = currentUser.email || currentUser.phoneNumber || "";
+  $("profile-avatar").textContent = name.slice(0,1).toUpperCase();
+
+  $("edit-name").value = name;
+  $("edit-username").value = currentProfile.username || "";
+  $("edit-bio").value = currentProfile.bio || "";
+  $("edit-country").value = currentProfile.country || "";
+  $("edit-website").value = currentProfile.website || "";
+}
+
+async function startApp(user) {
+  currentUser = user;
+  $("auth-screen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  await ensureAccount(user);
+  await loadFeed();
+  await loadStories();
+
   try {
-    const phone = $("phoneNumber").value.trim();
-
-    if (!phone.startsWith("+")) {
-      message("Enter your phone number with country code, for example +254...");
-      return;
-    }
-
-    await setupRecaptcha("recaptcha-container");
-    phoneConfirmation = await sendPhoneCode(phone);
-
-    $("otpArea").classList.remove("hidden");
-    message("Verification code sent.");
+    listenToPublicPosts(posts => {
+      postsCache = posts || [];
+      renderFeed(postsCache);
+    });
   } catch (error) {
-    message(error.message);
+    console.error("Live feed:", error);
   }
-};
+}
 
-window.verifyCode = async function() {
-  try {
-    if (!phoneConfirmation) {
-      message("Request a verification code first.");
-      return;
-    }
-
-    await phoneConfirmation.confirm($("otpCode").value.trim());
-  } catch (error) {
-    message(error.message);
-  }
-};
+await authReady;
 
 watchAuth(async user => {
-  currentUser = user;
-
-  if (!user) {
-    $("authScreen").classList.remove("hidden");
-    $("appScreen").classList.add("hidden");
-    return;
-  }
-
-  $("authScreen").classList.add("hidden");
-  $("appScreen").classList.remove("hidden");
-
-  try {
-    await createUserAccount(user);
-    await loadProfile();
-    await loadFeed();
-  } catch (error) {
-    console.error(error);
-    alert("Your account opened, but some profile data could not load: " + error.message);
+  if (user) {
+    await startApp(user);
+  } else {
+    currentUser = null;
+    $("app").classList.add("hidden");
+    $("auth-screen").classList.remove("hidden");
   }
 });
 
-async function loadProfile() {
-  const ref = doc(db, "public_profiles", currentUser.uid);
-  const snap = await getDoc(ref);
-
-  profile = snap.exists() ? snap.data() : {
-    displayName: currentUser.displayName || "Glovexa User",
-    username: "",
-    photoURL: currentUser.photoURL || "",
-    bio: "",
-    country: "",
-    website: ""
-  };
-
-  displayProfile();
-}
-
-function displayProfile() {
-  $("myName").textContent = profile.displayName || "Glovexa User";
-  $("myUsername").textContent = profile.username ? "@" + profile.username : "";
-  $("myBio").textContent = profile.bio || "";
-  $("myCountry").textContent = profile.country || "";
-  $("myAvatar").src = avatarUrl(profile.photoURL);
-
-  $("editName").value = profile.displayName || "";
-  $("editUsername").value = profile.username || "";
-  $("editBio").value = profile.bio || "";
-  $("editCountry").value = profile.country || "";
-  $("editWebsite").value = profile.website || "";
-  $("editPhoto").value = profile.photoURL || "";
-}
-
-window.saveProfile = async function() {
+$("google-login").addEventListener("click", async () => {
   try {
-    const details = {
-      displayName: $("editName").value.trim(),
-      username: $("editUsername").value.trim().replace(/^@/, ""),
-      bio: $("editBio").value.trim(),
-      country: $("editCountry").value.trim(),
-      website: $("editWebsite").value.trim(),
-      photoURL: $("editPhoto").value.trim()
-    };
-
-    await updatePublicProfile(currentUser, details);
-    profile = {...profile, ...details};
-    displayProfile();
-
-    alert("Profile updated.");
-    showPage("profile");
+    $("auth-message").textContent = "Opening Google sign-in...";
+    await googleLogin();
   } catch (error) {
-    alert("Could not update profile: " + error.message);
+    $("auth-message").textContent = error.message;
   }
-};
+});
 
-async function uploadMedia(file) {
-  if (!file) return null;
-
-  const isImage = file.type.startsWith("image/");
-  const isVideo = file.type.startsWith("video/");
-  const isAudio = file.type.startsWith("audio/");
-
-  if (!isImage && !isVideo && !isAudio) {
-    throw new Error("Choose an image, video or audio file.");
-  }
-
-  if (file.size > 100 * 1024 * 1024) {
-    throw new Error("This upload exceeds the current 100 MB frontend limit.");
-  }
-
-  const resource = isImage ? "image" : "video";
-  const url = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resource}/upload`;
-
-  const data = new FormData();
-  data.append("file", file);
-  data.append("upload_preset", UPLOAD_PRESET);
-
-  const response = await fetch(url, {
-    method: "POST",
-    body: data
-  });
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.error?.message || "Media upload failed.");
-  }
-
-  return {
-    url: result.secure_url,
-    type: isImage ? "image" : isVideo ? "video" : "audio"
-  };
-}
-
-window.publishPost = async function() {
-  const button = $("publishButton");
-
+$("send-code").addEventListener("click", async () => {
   try {
-    if (!currentUser || currentUser.isAnonymous) {
-      alert("Sign in with Google or phone to publish posts.");
-      return;
+    const number = $("phone-number").value.trim();
+    if (!/^\+[1-9]\d{7,14}$/.test(number)) {
+      throw new Error("Enter your phone number with country code, for example +2547XXXXXXXX.");
     }
 
-    const text = $("postText").value.trim();
-    const file = $("postFile").files[0];
+    $("auth-message").textContent = "Preparing phone verification...";
+    recaptcha = setupRecaptcha("recaptcha-container");
+    confirmation = await sendPhoneCode(number, recaptcha);
 
-    if (!text && !file) {
-      alert("Write something or select media.");
-      return;
-    }
-
-    button.disabled = true;
-    $("uploadStatus").textContent = "Publishing...";
-
-    let media = null;
-    if (file) media = await uploadMedia(file);
-
-    await createPost(currentUser, {
-      title: text.slice(0, 100),
-      text,
-      mediaUrl: media?.url || "",
-      mediaType: media?.type || "text",
-      privacy: $("postPrivacy").value
-    });
-
-    $("postText").value = "";
-    $("postFile").value = "";
-    $("uploadStatus").textContent = "Post published.";
-
-    await loadFeed();
-    showPage("home");
-
+    $("phone-code-area").classList.remove("hidden");
+    $("auth-message").textContent = "Verification code sent. Check your SMS.";
   } catch (error) {
-    alert("Could not publish: " + error.message);
-    $("uploadStatus").textContent = "";
-  } finally {
-    button.disabled = false;
+    $("auth-message").textContent = error.message;
+    if (recaptcha) {
+      try { recaptcha.clear(); } catch {}
+      recaptcha = null;
+    }
+  }
+});
+
+$("verify-code").addEventListener("click", async () => {
+  try {
+    if (!confirmation) throw new Error("Request a verification code first.");
+    const code = $("phone-code").value.trim();
+    await confirmation.confirm(code);
+  } catch (error) {
+    $("auth-message").textContent = error.message;
+  }
+});
+
+window.logoutUser = async function() {
+  try {
+    if (messageUnsubscribe) messageUnsubscribe();
+    await logout();
+    toast("You have signed out.");
+  } catch (error) {
+    errorMessage(error);
   }
 };
 
 async function loadFeed() {
-  $("feedStatus").textContent = "Loading posts...";
-
   try {
-    posts = await getPublicPosts(30);
-
-    if (!Array.isArray(posts)) {
-      posts = posts?.docs?.map(d => ({id:d.id, ...d.data()})) || [];
-    }
-
-    $("feed").innerHTML = "";
-
-    if (!posts.length) {
-      $("feed").innerHTML = '<div class="card">No public posts yet. Be the first to share something!</div>';
-    }
-
-    posts.forEach(post => {
-      const id = post.id;
-      const card = document.createElement("article");
-      card.className = "card";
-
-      let media = "";
-
-      if (post.mediaUrl && post.mediaType === "image") {
-        media = `<img class="post-media" src="${safe(post.mediaUrl)}" alt="Post image">`;
-      } else if (post.mediaUrl && post.mediaType === "video") {
-        media = `<video class="post-media" src="${safe(post.mediaUrl)}" controls playsinline></video>`;
-      } else if (post.mediaUrl && post.mediaType === "audio") {
-        media = `<audio style="width:100%;margin-top:10px" src="${safe(post.mediaUrl)}" controls></audio>`;
-      }
-
-      const owner = post.authorId === currentUser.uid;
-
-      card.innerHTML = `
-        <div class="profile-head">
-          <img class="avatar" src="${safe(avatarUrl(post.authorPhotoURL))}" alt="">
-          <div>
-            <strong>${safe(post.authorName || "Glovexa User")}</strong>
-            <div class="small muted">Glovexa worldwide</div>
-          </div>
-        </div>
-
-        <p>${safe(post.text || post.title || "")}</p>
-        ${media}
-
-        <div class="post-actions">
-          <button data-like="${safe(id)}">♡ Like</button>
-          <button data-comment="${safe(id)}">Comment</button>
-          <button data-subscribe="${safe(post.authorId)}">Subscribe</button>
-          ${owner ? `<button data-edit="${safe(id)}">Edit</button><button data-delete="${safe(id)}">Delete</button>` : ""}
-        </div>
-
-        <div id="comments-${safe(id)}"></div>
-        <div id="comment-form-${safe(id)}" class="hidden">
-          <input id="comment-text-${safe(id)}" placeholder="Write a comment">
-          <button data-send-comment="${safe(id)}">Send</button>
-        </div>
-      `;
-
-      $("feed").appendChild(card);
-    });
-
-    $("feedStatus").textContent = "Showing public posts.";
-
+    const posts = await getPublicPosts(40);
+    postsCache = posts || [];
+    renderFeed(postsCache);
   } catch (error) {
-    $("feedStatus").textContent = "Could not load feed: " + error.message;
+    errorMessage(error);
+    $("feed").innerHTML = "<div class='card'>Unable to load posts. Check your connection and Firestore permissions.</div>";
   }
 }
 
-$("feed").addEventListener("click", async event => {
-  const button = event.target.closest("button");
-  if (!button) return;
+function renderFeed(posts) {
+  const feed = $("feed");
+
+  if (!posts?.length) {
+    feed.innerHTML = "<div class='card'>No public posts yet. Be the first to share something!</div>";
+    return;
+  }
+
+  feed.innerHTML = posts.map(post => {
+    const id = post.id || post.postId;
+    const name = post.authorName || post.displayName || "Glovexa user";
+    return `
+      <article class="card">
+        <div class="post-head">
+          ${avatarHTML(post.authorPhotoURL, name)}
+          <div>
+            <strong>${safe(name)}</strong>
+            <div class="muted">${safe(post.privacy || "public")} · Glovexa</div>
+          </div>
+        </div>
+        <div class="post-text">${safe(post.text || post.caption || "")}</div>
+        <div class="post-actions">
+          <button onclick="toggleLike('${safe(id)}')">👍 Like</button>
+          <button onclick="commentOnPost('${safe(id)}')">💬 Comment</button>
+          <button onclick="saveThisPost('${safe(id)}')">🔖 Save</button>
+          <button onclick="sharePost('${safe(id)}')">↗ Share</button>
+        </div>
+        <div id="comments-${safe(id)}"></div>
+      </article>`;
+  }).join("");
+}
+
+window.toggleLike = async function(postId) {
+  try {
+          <div
+class="muted">@${safe(person.username || "")}</div>
+      </div>
+      <button class="secondary">Follow</button>
+      <button class="primary">Message</button>
+    </div>`;
+
+    const buttons = row.querySelectorAll("button");
+
+    buttons[0].onclick = async () => {
+      try {
+        if (await isFollowing(currentUser,
+person.uid)) {
+          await unfollowUser(currentUser,
+person.uid);
+          buttons[0].textContent = "Follow";
+        } else {
+          await followUser(currentUser,
+person.uid);
+          buttons[0].textContent = "Following";
+        }
+      } catch (error) { errorMessage(error); }
+    };
+
+    buttons[1].onclick = () => startChat(person);
+    $("search-results").appendChild(row);
+    }
+  } catch (error) { errorMessage(error); }
+};
+
+async function startChat(person) {
+  try {
+    if (person.uid === currentUser.uid) return
+toast("You cannot message yourself.");
+
+    activeThread = await
+createDirectThread(currentUser, person.uid);
+```[span_10](start_span)[span_10](end_span)
+
+### 1000009002.png
+```js
+createDirectThread(currentUser, person.uid);
+    $("chat-status").classList.add("hidden");
+    $("chat-window").classList.remove("hidden");
+    $("chat-title").textContent = "Chat with " +
+(person.displayName || "Glovexa user");
+    showPage("chat");
+
+    if (messageUnsubscribe) messageUnsubscribe();
+
+    messageUnsubscribe =
+listenToMessages(activeThread, messages => {
+      $("messages").innerHTML = messages.map(m => `
+        <div style="padding:8px;margin:5px
+0;background:${m.userId === currentUser.uid ?
+"#eaf2ff" : "#f4f6fa"};border-radius:9px">
+          <strong>${m.userId === currentUser.uid ?
+"You" : safe(m.userName || "User")}</strong>
+          <div>${safe(m.text || "")}</div>
+        </div>`).join("");
+
+      $("messages").scrollTop = $
+("messages").scrollHeight;
+    });
+  } catch (error) { errorMessage(error); }
+}
+
+window.sendCurrentMessage = async function() {
+  try {
+    const text = $("message-text").value.trim();
+    if (!text || !activeThread) return;
+
+    await sendMessage(currentUser, activeThread,
+text);
+    $("message-text").value = "";
+  } catch (error) { errorMessage(error); }
+};
+```[span_11](start_span)[span_11](end_span)
+
+### 1000009003.png
+```js
+window.saveProfile = async function() {
+  try {
+    const details = {
+      displayName: $("edit-name").value.trim(),
+      username: $
+("edit-username").value.trim().toLowerCase(),
+      bio: $("edit-bio").value.trim(),
+      country: $("edit-country").value.trim(),
+      website: $("edit-website").value.trim()
+    };
+
+    if (!details.displayName) return toast("Enter
+your display name.");
+    if (!/^[a-z0-9_]{3,20}$/.test(details.username))
+{
+      return toast("Username must be 3-20 letters,
+numbers or underscores.");
+    }
+
+    await updatePublicProfile(currentUser, details);
+    currentProfile = {...currentProfile,...details};
+    fillProfile();
+    toast("Profile updated.");
+  } catch (error) { errorMessage(error); }
+};
+
+window.loadMyPosts = async function() {
+  try {
+    const posts = await getUserPosts(currentUser.uid,
+40);
+    $("my-posts").innerHTML = "<h3>My posts</h3>" +
+posts.map(p => `
+      <div class="card"><p>${safe(p.text || "")}</
+p></div>
+    `).join("");
+  } catch (error) { errorMessage(error); }
+```[span_12](start_span)[span_12](end_span)
+
+### 1000009004.png
+```js
+};
+
+async function loadStories() {
+  try {
+    const stories = await getActiveStories(50);
+    $("story-list").innerHTML = `
+      <div class="story" onclick="createMyStory()">
+        <div class="avatar">+</div>Create story
+      </div>` + stories.map(s => `
+        <div class="story">
+          <div class="avatar">🌍</div>
+          ${safe(s.userName || "Story")}
+        </div>`).join("");
+  } catch (error) {
+    console.error("Stories:", error);
+  }
+}
+
+window.createMyStory = async function() {
+  const text = prompt("Write your story:");
+  if (!text?.trim()) return;
 
   try {
-    if (button.dataset.like) {
-      await toggleLike(button.dataset.like);
-    }
+    await createStory(currentUser, {
+      text: text.trim(),
+      mediaURL: "",
+      mediaType: "text"
+    });
+    toast("Story created.");
+    await loadStories();
+  } catch (error) { errorMessage(error); }
+};
 
-    if (button.dataset.comment) {
-      $("comment-form-" + button.dataset.comment).classList.toggle("hidden");
-      await loadComments(butto      await loadComments(button.dataset.comment);
-    }
+async function loadReels() {
+  try {
+    const reels = await getReels(30);
+    $("reel-list").innerHTML = reels.length
+```[span_13](start_span)[span_13](end_span)
 
-    if (button.dataset.sendComment) {
-      const postId = button.dataset.sendComment;
-      const input = $("comment-text-" + postId);
-      const text = input.value.trim();
-
-      if (!text) return;
-
-      if (currentUser.isAnonymous) {
-        alert("Sign in to comment.");
-        return;
-      }
-
-      await addComment(postId, currentUser, text);
-      input.value = "";
-
-      await loadComments(postId);
-    }
-
-    if (button.dataset.subscribe) {
-      const creatorId = button.dataset.subscribe;
-
-      if (creatorId === currentUser.uid) {
-        alert("You cannot subscribe to yourself.");
-        return;
-      }
-
-      if (currentUser.isAnonymous) {
-        alert("Sign in to subscribe.");
-        return;
-      }
-
-      const subscriptionRef = doc(
-        db,
-        "users",
-        currentUser.uid,
-        "subscriptions",
-        creatorId
-      );
-
-      const subscription = await getDoc(subscriptionRef);
-
-      if (subscription.exists()) {
-        await deleteDoc(subscriptionRef);
-        button.textContent = "Subscribe";
-        toast("Unsubscribed.");
-      } else {
-        await setDoc(subscriptionRef, {
-          creatorId,
-          createdAt: serverTimestamp()
-        });
-
-        button.textContent = "Subscribed";
-        toast("Creator subscribed.");
-      }
-    }
-
-    if (button.dataset.edit) {
-      const post = posts.find(p => p.id === button.dataset.edit);
-      if (!post) return;
-
-      const newText = prompt("Edit your post:", post.text || "");
-
-      if (newText === null) return;
-
-      await editPost(post.id, {text: newText});
-      await loadFeed();
-
-      toast("Post updated.");
-    }
-
-    if (button.dataset.delete) {
-      if (!confirm("Delete this post permanently?")) return;
-
-      await deletePost(button.dataset.delete);
-      await loadFeed();
-
-      toast("Post deleted.");
-    }
-
+### 1000009000.png
+```js
+    $("post-text").value = "";
+    toast("Your post has been published.");
+    showPage("home");
+    await loadFeed();
   } catch (error) {
-    console.error(error);
-    alert("Action failed: " + error.message);
+    errorMessage(error);
+  } finally {
+    $("publish-post").disabled = false;
+    $("publish-post").textContent = "Publish post";
   }
 });
 
-// LIKE POST
-async function toggleLike(postId) {
-  if (!currentUser || currentUser.isAnonymous) {
-    alert("Sign in to like posts.");
-    return;
-  }
-
-  const likeId = postId + "_" + currentUser.uid;
-  const likeRef = doc(db, "likes", likeId);
-  const existing = await getDoc(likeRef);
-
-  if (existing.exists()) {
-    await deleteDoc(likeRef);
-    toast("Like removed.");
-  } else {
-    await setDoc(likeRef, {
-      postId,
-      userId: currentUser.uid,
-      createdAt: serverTimestamp()
-    });
-
-    toast("Post liked.");
-  }
-
-  await loadFeed();
-}
-
-// LOAD COMMENTS
-async function loadComments(postId) {
-  const container = $("comments-" + postId);
-  if (!container) return;
-
-  container.textContent = "Loading comments...";
-
-  try {
-    const commentsQuery = query(
-      collection(db, "comments"),
-      where("postId", "==", postId),
-      orderBy("createdAt", "asc"),
-      limit(50)
-    );
-
-    const snapshot = await getDocs(commentsQuery);
-
-    container.innerHTML = "";
-
-    if (snapshot.empty) {
-      container.textContent = "No comments yet.";
-      return;
-    }
-
-    snapshot.forEach(commentDoc => {
-      const comment = commentDoc.data();
-
-      const item = document.createElement("p");
-      item.textContent =
-        (comment.userName || "User") + ": " + (comment.text || "");
-
-      container.appendChild(item);
-    });
-
-  } catch (error) {
-    console.error(error);
-    container.textContent = "Could not load comments.";
-  }
-}
-
-// MY POSTS
-window.loadMyPosts = async function() {
-  if (!currentUser) return;
-
-  const container = $("myPosts");
-  container.innerHTML = "Loading your posts...";
-
-  try {
-    const postsQuery = query(
-      collection(db, "posts"),
-      where("authorId", "==", currentUser.uid),
-      orderBy("createdAt", "desc"),
-      limit(50)
-    );
-
-    const snapshot = await getDocs(postsQuery);
-
-    container.innerHTML = "";
-
-    if (snapshot.empty) {
-      container.textContent = "You have not published any posts yet.";
-      return;
-    }
-
-    snapshot.forEach(postDoc => {
-      const post = postDoc.data();
-
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const text = document.createElement("p");
-      text.textContent = post.text || post.title || "";
-      card.appendChild(text);
-
-      if (post.mediaUrl && post.mediaType === "image") {
-        const image = document.createElement("img");
-        image.className = "post-media";
-        image.src = post.mediaUrl;
-        image.alt = "Post image";
-        card.appendChild(image);
-      }
-
-      if (post.mediaUrl && post.mediaType === "video") {
-        const video = document.createElement("video");
-        video.className = "post-media";
-        video.src = post.mediaUrl;
-        video.controls = true;
-        card.appendChild(video);
-      }
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "danger";
-      deleteButton.textContent = "Delete post";
-
-      deleteButton.onclick = async () => {
-        if (!confirm("Delete this post?")) return;
-
-        try {
-          await deletePost(postDoc.id);
-          await loadMyPosts();
-          await loadFeed();
-          toast("Post deleted.");
-        } catch (error) {
-          alert(error.message);
-        }
-      };
-
-      card.appendChild(deleteButton);
-      container.appendChild(card);
-    });
-
-  } catch (error) {
-    console.error(error);
-    container.textContent = "Could not load posts: " + error.message;
-  }
-};
-
-// SEARCH PEOPLE
 window.searchPeople = async function() {
-  const term = $("searchInput").value.trim().toLowerCase();
-  const results = $("searchResults");
-
-  if (!term) {
-    results.textContent = "Enter a name or username.";
-    return;
-  }
-
-  results.textContent = "Searching...";
+  const term = $("search-input").value.trim();
+  if (!term) return toast("Enter a name or
+username.");
 
   try {
-    const peopleQuery = query(
-      collection(db, "public_profiles"),
-      orderBy("displayName"),
-      limit(100)
-    );
+    const people = await searchProfiles(term);
+    $("search-results").innerHTML = "";
 
-    const snapshot = await getDocs(peopleQuery);
-    results.innerHTML = "";
-
-    let found = 0;
-
-    snapshot.forEach(personDoc => {
-      const person = personDoc.data();
-
-      const name = (person.displayName || "").toLowerCase();
-      const username = (person.username || "").toLowerCase();
-
-      if (name.includes(term) || username.includes(term)) {
-        found++;
-
-        const item = document.createElement("div");
-        item.className = "card";
-
-        const heading = document.createElement("strong");
-        heading.textContent = person.displayName || "Glovexa User";
-
-        const usernameText = document.createElement("p");
-        usernameText.className = "muted small";
-        usernameText.textContent = username ? "@" + username : "";
-
-        item.appendChild(heading);
-        item.appendChild(usernameText);
-        results.appendChild(item);
-      }
-    });
-
-    if (!found) {
-      results.textContent = "No matching profiles found.";
+    if (!people.length) {
+      $("search-results").textContent = "No matching
+profiles found.";
+      return;
     }
 
+    for (const person of people) {
+      const row = document.createElement("div");
+      row.className = "card";
+      row.innerHTML = `
+        <div class="user-row">
+          ${avatarHTML(person.photoURL,
+person.displayName)}
+          <div style="flex:1">
+            <strong>${safe(person.displayName ||
+person.username || "Glovexa user")}</strong>
+```[span_14](start_span)[span_14](end_span)
+
+### 1000008998.png
+```js
+    if (await hasLikedPost(currentUser, postId)) {
+      await unlikePost(currentUser, postId);
+      toast("Like removed.");
+    } else {
+      await likePost(currentUser, postId);
+      toast("You liked this post.");
+    }
+  } catch (error) { errorMessage(error); }
+};
+
+window.commentOnPost = async function(postId) {
+  const text = prompt("Write your comment:");
+  if (!text?.trim()) return;
+
+  try {
+    await addComment(currentUser, postId,
+text.trim());
+    const comments = await getComments(postId, 30);
+    const target = $("comments-" + postId);
+
+    if (target) {
+      target.innerHTML = comments.map(c =>
+        `<p><strong>${safe(c.userName || "User")}</
+strong>: ${safe(c.text)}</p>`
+      ).join("");
+    }
+    toast("Comment posted.");
+  } catch (error) { errorMessage(error); }
+};
+
+window.saveThisPost = async function(postId) {
+  try {
+    await savePost(currentUser, postId);
+    toast("Post saved.");
+  } catch (error) { errorMessage(error); }
+};
+```[span_15](start_span)[span_15](end_span)
+
+### 1000008999.png
+```js
+window.sharePost = async function(postId) {
+  const url = location.origin + location.pathname +
+"?post=" + encodeURIComponent(postId);
+  try {
+    if (navigator.share) {
+      await navigator.share({title:"Glovexa
+post",url});
+    } else {
+      await navigator.clipboard.writeText(url);
+      toast("Post link copied.");
+    }
   } catch (error) {
-    console.error(error);
-    results.textContent = "Search failed: " + error.message;
+    if (error.name !== "AbortError")
+errorMessage(error);
   }
 };
 
-// PUBLISH STORY
-window.publishStory = async function() {
+$("publish-post").addEventListener("click", async ()
+=> {
   try {
-    if (!currentUser || currentUser.isAnonymous) {
-      alert("Sign in to publish stories.");
+    const text = $("post-text").value.trim();
+    const privacy = $("post-privacy").value;
+
+    if (!text) {
+      toast("Write something before publishing.");
       return;
     }
 
-    const text = $("storyText").value.trim();
-    const file = $("storyFile").files[0];
+    $("publish-post").disabled = true;
+    $("publish-post").textContent = "Publishing...";
 
-    if (!text && !file) {
-      alert("Write a story or select media.");
-      return;
-    }
-
-    $("storyStatus").textContent = "Uploading story...";
-
-    let media = null;
-
-    if (file) {
-      media = await uploadMedia(file);
-    }
-
-    await setDoc(doc(collection(db, "stories")), {
-      authorId: currentUser.uid,
-      authorName: profile.displayName || "Glovexa User",
-      authorPhotoURL: profile.photoURL || "",
+    await createPost(currentUser, {
       text,
-      mediaUrl: media?.url || "",
-      mediaType: media?.type || "text",
-      createdAt: serverTimestamp(),
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+      privacy,
+      mediaURL: "",
+      mediaType: "text"
     });
+```[span_16](start_span)[span_16](end_span)
 
-    $("storyText").value = "";
-    $("storyFile").value = "";
-    $("storyStatus").textContent = "Story published.";
+### 1000009005.png
+```js
+      ? reels.map(r => `<div class="card">$
+{safe(r.caption || r.text || "Reel")}</
+div>`).join("")
+      : "No reels available yet.";
+  } catch (error) { errorMessage(error); }
+}
 
-    await loadStories();
-    toast("Story shared.");
-
-  } catch (error) {
-    console.error(error);
-    $("storyStatus").textContent =
-      "Story failed: " + error.message;
-  }
-};
-
-// LOAD STORIES
-window.loadStories = async function() {
-  const container = $("storiesList");
-  container.innerHTML = "Loading stories...";
-
-  try {
-    const storiesQuery = query(
-      collection(db, "stories"),
-      where("expiresAt", ">", new Date()),
-      orderBy("expiresAt", "asc"),
-      limit(50)
-    );
-
-    const snapshot = await getDocs(storiesQuery);
-    container.innerHTML = "";
-
-    if (snapshot.empty) {
-      container.textContent = "No active stories yet.";
-      return;
-    }
-
-    snapshot.forEach(storyDoc => {
-      const story = storyDoc.data();
-
-      const item = document.createElement("div");
-      item.className = "story";
-
-      const image = document.createElement("img");
-      image.src = avatarUrl(story.authorPhotoURL);
-      image.alt = "Story creator";
-
-      const name = document.createElement("div");
-      name.textContent = story.authorName || "User";
-
-      item.appendChild(image);
-      item.appendChild(name);
-
-      item.onclick = () => {
-        const content = story.text || "Story";
-        alert(content);
-      };
-
-      container.appendChild(item);
-    });
-
-  } catch (error) {
-    console.error(error);
-    container.textContent = "Could not load stories: " + error.message;
-  }
-};
-
-// LOAD REELS
-window.loadReels = async function() {
-  const container = $("reelsList");
-  container.innerHTML = "Loading reels...";
-
-  try {
-    const reelsQuery = query(
-      collection(db, "reels"),
-      orderBy("createdAt", "desc"),
-      limit(30)
-    );
-
-    const snapshot = await getDocs(reelsQuery);
-
-    container.innerHTML = "";
-
-    if (snapshot.empty) {
-      container.textContent = "No reels available yet.";
-      return;
-    }
-
-    snapshot.forEach(reelDoc => {
-      const reel = reelDoc.data();
-
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const video = document.createElement("video");
-      video.className = "post-media";
-      video.src = reel.mediaUrl || "";
-      video.controls = true;
-      video.playsInline = true;
-
-      const description = document.createElement("p");
-      description.textContent = reel.text || "";
-
-      card.appendChild(video);
-      card.appendChild(description);
-      container.appendChild(card);
-    });
-
-  } catch (error) {
-    console.error(error);
-    container.textContent = "Could not load reels: " + error.message;
-  }
-};
-
-// GL OVEXA AI
 window.askAI = async function() {
-  const question = $("aiQuestion").value.trim();
+  const input = $("ai-input");
+  const message = input.value.trim();
+  if (!message) return;
 
-  if (!question) {
-    alert("Enter your question.");
-    return;
-  }
+  const area = $("ai-messages");
+  area.innerHTML += `<div class="card"><strong>You</
+strong><p>${safe(message)}</p></div>`;
+  input.value = "";
 
-  const messages = $("aiMessages");
-
-  const userMessage = document.createElement("div");
-  userMessage.className = "card";
-  userMessage.textContent = question;
-  messages.appendChild(userMessage);
-
-  $("aiQuestion").value = "";
-  $("aiStatus").textContent = "Glovexa AI is thinking...";
+  const waiting = document.createElement("div");
+  waiting.className = "card";
+  waiting.textContent = "Glovexa AI is thinking...";
+  area.appendChild(waiting);
 
   try {
-    const response = await fetch(AI_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({message: question})
+    const response = await fetch(AI_URL, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message})
     });
 
-    const data = await response.json();
+    const result = await response.json();
+    waiting.remove();
 
-    if (!response.ok) {
-      throw new Error(data.error || "AI request failed.");
-    }
+    if (!response.ok) throw new Error(result.error ||
+"AI request failed.");
 
     const answer = document.createElement("div");
     answer.className = "card";
-    answer.textContent = data.reply || "No response received.";
+```[span_17](start_span)[span_17](end_span)
 
-    messages.appendChild(answer);
-    $("aiStatus").textContent = "";
-
+### 1000009006.png
+```js
+    const answer = document.createElement("div");
+    answer.className = "card";
+    const heading = document.createElement("strong");
+    heading.textContent = "Glovexa AI";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = result.reply || "No
+response received.";
+    answer.append(heading,paragraph);
+    area.appendChild(answer);
+    area.scrollTop = area.scrollHeight;
   } catch (error) {
-    console.error(error);
-    $("aiStatus").textContent =
-      "AI connection failed: " + error.message;
+    waiting.textContent = "AI could not respond: " +
+error.message;
   }
 };
 
-// LOGOUT
-window.logoutUser = async function() {
-  if (!confirm("Are you sure you want to log out?")) return;
+window.showNotifications = function() {
+  toast("Notifications centre will be connected in
+the next development stage.");
+};
 
-  try {
-    await logout();
-  } catch (error) {
-    alert("Logout failed: " + error.message);
+window.installApp = async function() {
+  if (window.installPrompt) {
+    window.installPrompt.prompt();
+    window.installPrompt = null;
+  } else {
+    toast("Open your browser menu and choose Add to
+Home screen.");
   }
 };
 
-// NOTIFICATION NAVIGATION
-window.openNotifications = function() {
-  showPage("notifications");
+window.addEventListener("beforeinstallprompt", event
+=> {
+  event.preventDefault();
+  window.installPrompt = event;
+});
+```[span_18](start_span)[span_18](end_span)
+
+### 1000009007.png
+```js
+  } catch (error) {
+    waiting.textContent = "AI could not respond: " +
+error.message;
+  }
 };
 
-// TOAST MESSAGE
-function toast(text) {
-  console.log("Glovexa:", text);
+window.showNotifications = function() {
+  toast("Notifications centre will be connected in
+the next development stage.");
+};
+
+window.installApp = async function() {
+  if (window.installPrompt) {
+    window.installPrompt.prompt();
+    window.installPrompt = null;
+  } else {
+    toast("Open your browser menu and choose Add to
+Home screen.");
+  }
+};
+
+window.addEventListener("beforeinstallprompt", event
+=> {
+  event.preventDefault();
+  window.installPrompt = event;
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./
+sw.js").catch(console.error);
+  });
 }
-
-// INTERNET STATUS
-window.addEventListener("online", () => {
-  console.log("Glovexa is online.");
-});
-
-window.addEventListener("offline", () => {
-  console.log("Glovexa is offline.");
-});
-
-// INITIALIZATION
-window.loadFeed = loadFeed;
-
-console.log("Glovexa application initialized.");
-
 </script>
 </body>
 </html>
