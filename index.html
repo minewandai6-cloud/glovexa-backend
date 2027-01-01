@@ -1,967 +1,856 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0866ff">
-<meta name="description" content="Glovexa - Connect with the whole world.">
+<meta name="description" content="Glovexa — Connect with the whole world.">
 <title>Glovexa</title>
 <link rel="manifest" href="./manifest.json">
-
 <style>
-:root {
-  --blue:#0866ff;
-  --light:#eef5ff;
-  --text:#172033;
-  --muted:#718096;
-  --border:#e5eaf2;
-}
-* {box-sizing:border-box;margin:0;padding:0}
-body {
-  font-family:Arial,sans-serif;
-  background:#f5f8ff;
-  color:var(--text);
-}
-button,input,textarea {font:inherit}
-button {cursor:pointer}
-.hidden {display:none!important}
-
-.topbar {
-  height:60px;
-  background:white;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:0 15px;
-  border-bottom:1px solid var(--border);
-  position:sticky;
-  top:0;
-  z-index:10;
-}
-.logo {font-size:24px;font-weight:bold;color:var(--blue)}
-.top-actions {display:flex;gap:15px}
-.top-actions button {background:none;border:0;font-size:22px}
-
-.auth-screen {
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-.auth-card {
-  background:white;
-  width:100%;
-  max-width:420px;
-  padding:25px;
-  border-radius:18px;
-  box-shadow:0 5px 25px #0001;
-}
-.auth-card h1 {
-  color:var(--blue);
-  text-align:center;
-  margin-bottom:8px;
-}
-.subtitle {
-  text-align:center;
-  color:var(--muted);
-  margin-bottom:22px;
-}
-.field {
-  width:100%;
-  padding:13px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  margin:10px 0;
-  outline-color:var(--blue);
-}
-.primary-btn,.google-btn,.guest-btn {
-  width:100%;
-  padding:13px;
-  border-radius:9px;
-  margin:8px 0;
-  font-weight:bold;
-}
-.primary-btn {background:var(--blue);color:white;border:0}
-.google-btn {background:white;border:1px solid var(--border)}
-.guest-btn {
-  background:var(--light);
-  color:var(--blue);
-  border:1px solid #cbdcff;
-}
-button:disabled {opacity:.6;cursor:wait}
-.message {
-  font-size:13px;
-  margin-top:12px;
-  text-align:center;
-  overflow-wrap:anywhere;
-}
-.muted {color:var(--muted);font-size:13px}
-
-.app {max-width:900px;margin:auto;padding-bottom:85px}
-.page {display:none;padding:15px}
-.page.active {display:block}
-.section-title {margin:8px 0 15px}
-.card {
-  background:white;
-  padding:15px;
-  border-radius:13px;
-  margin-bottom:13px;
-  border:1px solid var(--border);
-}
-.post-text {
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  margin:10px 0;
-}
-.post-media {
-  width:100%;
-  max-height:500px;
-  object-fit:contain;
-  border-radius:10px;
-  background:#eef2f8;
-  margin-top:10px;
-}
-.bottom-nav {
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  z-index:20;
-  background:white;
-  border-top:1px solid var(--border);
-  display:flex;
-  justify-content:space-around;
-  padding:10px 2px;
-}
-.bottom-nav button {
-  background:none;
-  border:0;
-  color:var(--muted);
-  font-size:11px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:4px;
-}
-.bottom-nav button span {font-size:20px}
-.bottom-nav button.active {color:var(--blue);font-weight:bold}
-.profile-header {text-align:center}
-.profile-photo {
-  width:85px;
-  height:85px;
-  border-radius:50%;
-  object-fit:cover;
-  background:var(--light);
-}
-.guest-label {
-  display:inline-block;
-  background:var(--light);
-  color:var(--blue);
-  padding:5px 10px;
-  border-radius:20px;
-  font-size:12px;
-  margin-top:8px;
-}
-textarea.field {min-height:90px;resize:vertical}
-#recaptcha-container {margin:12px 0}
+:root{--blue:#0866ff;--light:#eef5ff;--text:#172033;--muted:#718096;--border:#e5eaf2;--danger:#d93025}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f8ff;color:var(--text)}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.hidden{display:none!important}
+.topbar{height:60px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 15px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:bold;color:var(--blue)}
+.top-actions{display:flex;gap:12px}
+.top-actions button{background:none;border:0;font-size:22px}
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:#fff;width:100%;max-width:430px;padding:25px;border-radius:18px;box-shadow:0 5px 25px #0001}
+.auth-card h1{color:var(--blue);text-align:center;margin:0 0 8px}
+.subtitle{text-align:center;color:var(--muted);margin:0 0 22px}
+.field{width:100%;padding:13px;border:1px solid var(--border);border-radius:9px;margin:9px 0;outline-color:var(--blue);background:white}
+textarea.field{min-height:90px;resize:vertical}
+.primary-btn,.google-btn,.guest-btn{width:100%;padding:13px;border-radius:9px;margin:7px 0;font-weight:bold}
+.primary-btn{background:var(--blue);color:white;border:0}
+.google-btn{background:white;border:1px solid var(--border);color:var(--text)}
+.guest-btn{background:var(--light);color:var(--blue);border:1px solid #cbdcff}
+.message{text-align:center;font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:13px}
+.app{max-width:900px;margin:auto;padding-bottom:85px}
+.page{display:none;padding:15px}
+.page.active{display:block}
+.section-title{margin:8px 0 15px}
+.card{background:#fff;padding:15px;border-radius:13px;margin-bottom:13px;border:1px solid var(--border)}
+.post-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.post-media{width:100%;max-height:600px;object-fit:contain;border-radius:10px;background:#eef2f8;margin-top:10px}
+.post-audio{width:100%;margin-top:12px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:9px 2px}
+.bottom-nav button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bottom-nav button span{font-size:20px}
+.bottom-nav button.active{color:var(--blue);font-weight:bold}
+.profile-header{text-align:center}
+.profile-photo{width:88px;height:88px;border-radius:50%;object-fit:cover;background:var(--light)}
+.guest-label{display:inline-block;background:var(--light);color:var(--blue);padding:5px 10px;border-radius:20px;font-size:12px;margin-top:8px}
+.post-head{display:flex;align-items:center;gap:10px}
+.post-avatar{width:46px;height:46px;min-width:46px;border-radius:50%;object-fit:cover;background:var(--light)}
+.post-author{font-weight:bold;border:0;background:none;padding:0;color:var(--text);text-align:left}
+.post-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.post-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.post-actions button,.small-btn{background:#f5f8ff;border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px}
+.post-actions button.active{color:var(--blue);border-color:#b9d0ff;background:var(--light)}
+.post-stats{font-size:12px;color:var(--muted);margin-top:10px}
+.comment-box{display:flex;gap:7px;margin-top:10px}
+.comment-box input{flex:1;min-width:0;padding:10px;border:1px solid var(--border);border-radius:8px}
+.comment-list{margin-top:8px}
+.comment-item{padding:8px 0;border-bottom:1px solid #f0f2f6;font-size:13px}
+.comment-item strong{margin-right:5px}
+.danger{color:var(--danger)!important}
+#recaptcha-container{margin:12px 0}
+.file-help{line-height:1.5}
+@media(min-width:650px){.post-actions button{flex:1}}
 </style>
 </head>
-
 <body>
 
-<!-- SIGN IN -->
 <section id="authScreen" class="auth-screen">
   <div class="auth-card">
     <h1>🌍 Glovexa</h1>
     <p class="subtitle">Connect with the whole world.</p>
-
-    <button id="google-login" class="google-btn">
-      Continue with Google
-    </button>
-
+    <button id="google-login" class="google-btn">Continue with Google</button>
     <hr style="margin:15px 0;border:0;border-top:1px solid #eee">
-
-    <input id="phone" class="field" type="tel"
-      placeholder="Phone number e.g. +254712345678"
-      autocomplete="tel">
-
+    <input id="phone" class="field" type="tel" placeholder="Phone number e.g. +254712345678" autocomplete="tel">
     <div id="recaptcha-container"></div>
-
-    <button id="send-code" class="primary-btn">
-      Send verification code
-    </button>
-
+    <button id="send-code" class="primary-btn">Send verification code</button>
     <div id="otp-section" class="hidden">
-      <input id="otp" class="field" type="text"
-        inputmode="numeric" autocomplete="one-time-code"
-        placeholder="SMS verification code">
-
-      <button id="verify-code" class="primary-btn">
-        Verify phone number
-      </button>
+      <input id="otp" class="field" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="SMS verification code">
+      <button id="verify-code" class="primary-btn">Verify phone number</button>
     </div>
-
     <hr style="margin:15px 0;border:0;border-top:1px solid #eee">
-
-    <button id="guest-login" class="guest-btn">
-      Continue as Guest
-    </button>
-
-    <p class="muted" style="text-align:center">
-      Explore public Glovexa content without registering.
-    </p>
-
+    <button id="guest-login" class="guest-btn">Continue as Guest</button>
+    <p class="muted" style="text-align:center">Explore public Glovexa content without registering.</p>
     <p id="auth-message" class="message"></p>
   </div>
 </section>
 
-<!-- MAIN APPLICATION -->
 <div id="mainApp" class="hidden">
-
 <header class="topbar">
   <div class="logo">🌍 Glovexa</div>
-
   <div class="top-actions">
-    <button onclick="showPage('searchPage')">⌕</button>
-    <button onclick="showPage('notificationsPage')">🔔</button>
+    <button aria-label="Search" onclick="showPage('searchPage')">⌕</button>
+    <button aria-label="Notifications" onclick="showPage('notificationsPage')">🔔</button>
   </div>
 </header>
 
 <main class="app">
-
-  <!-- HOME -->
   <section id="homePage" class="page active">
     <h2 class="section-title">Whole Earth 🌍</h2>
     <p class="muted">Discover public posts from around the world.</p>
     <div id="feed" style="margin-top:15px">Loading posts...</div>
   </section>
 
-  <!-- SEARCH -->
   <section id="searchPage" class="page">
     <h2 class="section-title">Explore the world</h2>
-
-    <input id="searchInput" class="field"
-      placeholder="Search public posts and people...">
-
+    <input id="searchInput" class="field" placeholder="Search public posts and creators...">
     <div id="searchResults"></div>
   </section>
 
-  <!-- POST -->
   <section id="postPage" class="page">
     <h2 class="section-title">Create a post</h2>
-
     <div id="guestPostNotice" class="card hidden">
       <strong>Join Glovexa to publish.</strong>
-      <p class="muted">
-        Create an account or sign in to share posts with the world.
-      </p>
-      <button class="primary-btn" onclick="showAuth()">
-        Sign in or register
-      </button>
+      <p class="muted">Create an account or sign in to share with the world.</p>
+      <button class="primary-btn" onclick="showAuth()">Sign in or register</button>
     </div>
-
     <div id="postForm" class="card">
-      <textarea id="postCaption" class="field"
-        placeholder="What's happening around the world?"></textarea>
-
-      <input id="postFile" class="field" type="file"
-        accept="image/*,video/*">
-
-      <button id="publishPost" class="primary-btn">
-        Publish post
-      </button>
+      <textarea id="postCaption" class="field" placeholder="What's happening around the world?"></textarea>
+      <input id="postTitle" class="field" type="text" maxlength="120" placeholder="Video or song title (optional)">
+      <label class="muted" for="postFile">Add a photo, video or song</label>
+      <input id="postFile" class="field" type="file" accept="image/*,video/*,audio/*">
+      <p class="muted file-help">Photos, videos and audio are supported. Direct uploads are limited to 100 MB per file. Longer videos may require chunked uploads and a Cloudinary plan that supports them.</p>
+      <button id="publishPost" class="primary-btn">Publish post</button>
     </div>
   </section>
 
-  <!-- REELS -->
   <section id="reelsPage" class="page">
     <h2 class="section-title">Glovexa Reels 🎬</h2>
-    <p class="muted">Discover videos from around the world.</p>
+    <p class="muted">Discover public videos from around the world.</p>
     <div id="reelsFeed" style="margin-top:15px">Loading reels...</div>
   </section>
 
-  <!-- CHAT -->
   <section id="chatPage" class="page">
     <h2 class="section-title">Messages 💬</h2>
-
-    <div class="card">
-      <strong>Welcome to Glovexa Chat.</strong>
-      <p class="muted">
-        Worldwide messaging will be available after the chat system is connected.
-      </p>
-    </div>
+    <div class="card"><strong>Welcome to Glovexa Chat.</strong><p class="muted">Messaging is not connected yet.</p></div>
   </section>
 
-  <!-- PROFILE -->
   <section id="profilePage" class="page">
-
     <div class="card profile-header">
-      <img id="profilePhoto" class="profile-photo"
-        alt="Profile picture">
-
+      <img id="profilePhoto" class="profile-photo" alt="Profile picture">
       <h2 id="profileName">Glovexa User</h2>
       <p id="profileBio" class="muted"></p>
       <p id="profileCountry" class="muted"></p>
-
-      <span id="guestBadge" class="guest-label hidden">
-        Guest account
-      </span>
-
-      <button id="editProfile" class="primary-btn">
-        Edit profile
-      </button>
-
-      <button id="profileSignIn" class="google-btn hidden">
-        Create an account
-      </button>
+      <span id="guestBadge" class="guest-label hidden">Guest account</span>
+      <button id="editProfile" class="primary-btn">Edit profile</button>
+      <button id="profileSignIn" class="google-btn hidden">Create an account</button>
     </div>
-
     <h3 style="margin-bottom:12px">My posts</h3>
     <div id="myPosts"></div>
-
-    <button id="logoutButton" class="google-btn">
-      Sign out
-    </button>
+    <button id="logoutButton" class="google-btn">Sign out</button>
   </section>
 
-  <!-- NOTIFICATIONS -->
   <section id="notificationsPage" class="page">
     <h2 class="section-title">Notifications 🔔</h2>
-
     <div class="card">
-      Notifications will appear here when the notification system is connected.
+      <strong>Creator subscriptions</strong>
+      <p class="muted">Your free creator subscriptions will be stored here. Automatic alerts for new posts need a trusted server-side notification function, which we will connect separately.</p>
     </div>
   </section>
 
-  <!-- SETTINGS -->
   <section id="settingsPage" class="page">
     <h2 class="section-title">Glovexa Settings</h2>
-
     <div class="card">
       <p>Account settings</p>
-      <p class="muted">
-        More language, privacy and security settings will be added.
-      </p>
-
-      <button id="settingsLogout" class="google-btn">
-        Sign out
-      </button>
+      <p class="muted">Language, privacy and security settings will be added here.</p>
+      <button id="settingsLogout" class="google-btn">Sign out</button>
     </div>
   </section>
-
 </main>
 
 <nav class="bottom-nav">
-  <button class="active" onclick="showPage('homePage',this)">
-    <span>🏠</span>Home
-  </button>
-
-  <button onclick="showPage('searchPage',this)">
-    <span>🔎</span>Search
-  </button>
-
-  <button onclick="showPage('postPage',this)">
-    <span>➕</span>Post
-  </button>
-
-  <button onclick="showPage('reelsPage',this)">
-    <span>🎬</span>Reels
-  </button>
-
-  <button onclick="showPage('chatPage',this)">
-    <span>💬</span>Chat
-  </button>
-
-  <button onclick="showPage('profilePage',this)">
-    <span>👤</span>Profile
-  </button>
+  <button class="active" onclick="showPage('homePage',this)"><span>🏠</span>Home</button>
+  <button onclick="showPage('searchPage',this)"><span>🔎</span>Search</button>
+  <button onclick="showPage('postPage',this)"><span>➕</span>Post</button>
+  <button onclick="showPage('reelsPage',this)"><span>🎬</span>Reels</button>
+  <button onclick="showPage('chatPage',this)"><span>💬</span>Chat</button>
+  <button onclick="showPage('profilePage',this)"><span>👤</span>Profile</button>
 </nav>
-
 </div>
 
 <script type="module">
-
 import {
-  db,
-  googleLogin,
-  guestLogin,
-  setupRecaptcha,
-  sendPhoneCode,
-  watchAuth,
-  logout
+  db, googleLogin, guestLogin, setupRecaptcha, sendPhoneCode, watchAuth, logout
 } from "./firebase.js";
 
 import {
-  collection,
-  addDoc,
-  getDocs,
-  query,
-  where,
-  orderBy,
-  limit,
-  doc,
-  setDoc,
-  getDoc,
-  updateDoc,
-  serverTimestamp
+  collection, addDoc, getDocs, query, where, orderBy, limit,
+  doc, setDoc, getDoc, updateDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
-
+const DEFAULT_AVATAR = "https://placehold.co/100x100?text=User";
 let currentUser = null;
 let confirmationResult = null;
 let recaptchaReady = false;
+let searchTimer = null;
+const profileCache = new Map();
 
-function message(text, error = true) {
-  $("auth-message").textContent = text;
-  $("auth-message").style.color =
-    error ? "#d32f2f" : "#16803c";
+function notify(text){ alert(text); }
+function message(text,error=true){
+  $("auth-message").textContent=text;
+  $("auth-message").style.color=error?"#d93025":"#16803c";
 }
+function isGuest(){ return Boolean(currentUser?.isAnonymous); }
 
-function notify(text) {
-  alert(text);
-}
-
-function isGuest() {
-  return Boolean(currentUser?.isAnonymous);
-}
-
-window.showAuth = function() {
+window.showAuth = function(){
   $("mainApp").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
 };
 
-// NAVIGATION
-window.showPage = function(id, button) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
-  });
-
+window.showPage = function(id,button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   $(id)?.classList.add("active");
-
-  document.querySelectorAll(".bottom-nav button").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
-  if (button) button.classList.add("active");
-
-  if (id === "homePage") loadFeed();
-  if (id === "profilePage") loadMyPosts();
-  if (id === "reelsPage") loadReels();
-
-  if (id === "postPage") {
-    $("postForm").classList.toggle("hidden", isGuest());
-    $("guestPostNotice").classList.toggle("hidden", !isGuest());
+  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
+  if(button) button.classList.add("active");
+  if(id==="homePage") loadFeed();
+  if(id==="profilePage") loadMyPosts();
+  if(id==="reelsPage") loadReels();
+  if(id==="postPage"){
+    $("postForm").classList.toggle("hidden",isGuest());
+    $("guestPostNotice").classList.toggle("hidden",!isGuest());
   }
 };
 
-// GOOGLE LOGIN
-$("google-login").addEventListener("click", async () => {
-  const button = $("google-login");
-  button.disabled = true;
-  message("Connecting to Google...", false);
-
-  try {
-    await googleLogin();
-  } catch (error) {
-    console.error(error);
-    message(error.code + ": " + error.message);
-  } finally {
-    button.disabled = false;
-  }
+$("google-login").addEventListener("click",async()=>{
+  const button=$("google-login");
+  button.disabled=true;
+  message("Connecting to Google...",false);
+  try{ await googleLogin(); }
+  catch(error){ console.error(error); message((error.code||"Error")+": "+error.message); }
+  finally{ button.disabled=false; }
 });
 
-// GUEST LOGIN
-$("guest-login").addEventListener("click", async () => {
-  const button = $("guest-login");
-  button.disabled = true;
-  message("Opening Glovexa as a guest...", false);
-
-  try {
-    await guestLogin();
-  } catch (error) {
-    console.error("Guest login:", error);
-    message("Guest login failed: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
+$("guest-login").addEventListener("click",async()=>{
+  const button=$("guest-login");
+  button.disabled=true;
+  message("Opening Glovexa as a guest...",false);
+  try{ await guestLogin(); }
+  catch(error){ console.error(error); message("Guest login failed: "+error.message); }
+  finally{ button.disabled=false; }
 });
 
-// PHONE LOGIN
-$("send-code").addEventListener("click", async () => {
-  const phone = $("phone").value.trim();
-  const button = $("send-code");
-
-  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+$("send-code").addEventListener("click",async()=>{
+  const phone=$("phone").value.trim();
+  const button=$("send-code");
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
     message("Enter your phone number with country code, e.g. +254712345678.");
     return;
   }
-
-  button.disabled = true;
-
-  try {
-    message("Preparing phone verification...", false);
-
-    if (!recaptchaReady) {
+  button.disabled=true;
+  try{
+    message("Preparing phone verification...",false);
+    if(!recaptchaReady){
       await setupRecaptcha("recaptcha-container");
-      recaptchaReady = true;
+      recaptchaReady=true;
     }
-
-    confirmationResult = await sendPhoneCode(phone);
-
+    confirmationResult=await sendPhoneCode(phone);
     $("otp-section").classList.remove("hidden");
-    message("SMS code sent. Check your phone.", false);
-
-  } catch (error) {
+    message("SMS code sent. Check your phone.",false);
+  }catch(error){
     console.error(error);
-    message(error.code + ": " + error.message);
-  } finally {
-    button.disabled = false;
-  }
+    message((error.code||"Error")+": "+error.message);
+  }finally{button.disabled=false;}
 });
 
-// VERIFY PHONE
-$("verify-code").addEventListener("click", async () => {
-  const code = $("otp").value.trim();
-
-  if (!confirmationResult || !code) {
-    message("Enter the verification code.");
-    return;
-  }
-
-  try {
+$("verify-code").addEventListener("click",async()=>{
+  const code=$("otp").value.trim();
+  if(!confirmationResult||!code){message("Enter the verification code.");return;}
+  try{
     await confirmationResult.confirm(code);
-    message("Phone verified successfully.", false);
-  } catch (error) {
-    message(error.code + ": " + error.message);
-  }
+    message("Phone verified successfully.",false);
+  }catch(error){message((error.code||"Error")+": "+error.message);}
 });
 
-// USER PROFILE
-async function loadProfile(user) {
-  if (user.isAnonymous) {
-    $("profileName").textContent = "Glovexa Guest";
-    $("profileBio").textContent =
-      "Exploring Glovexa from around the world.";
-    $("profileCountry").textContent = "";
-    $("profilePhoto").src =
-      "https://placehold.co/100x100?text=Guest";
-
+async function loadProfile(user){
+  if(user.isAnonymous){
+    $("profileName").textContent="Glovexa Guest";
+    $("profileBio").textContent="Exploring Glovexa from around the world.";
+    $("profileCountry").textContent="";
+    $("profilePhoto").src="https://placehold.co/100x100?text=Guest";
     $("guestBadge").classList.remove("hidden");
     $("editProfile").classList.add("hidden");
     $("profileSignIn").classList.remove("hidden");
     return;
   }
-
   $("guestBadge").classList.add("hidden");
   $("editProfile").classList.remove("hidden");
   $("profileSignIn").classList.add("hidden");
-
-  const userRef = doc(db, "users", user.uid);
-  let snapshot = await getDoc(userRef);
-
-  if (!snapshot.exists()) {
-    await setDoc(userRef, {
-      uid: user.uid,
-      displayName: user.displayName || "Glovexa User",
-      email: user.email || "",
-      phoneNumber: user.phoneNumber || "",
-      photoURL: user.photoURL || "",
-      bio: "",
-      country: "",
-      createdAt: serverTimestamp()
+  const userRef=doc(db,"users",user.uid);
+  let snap=await getDoc(userRef);
+  if(!snap.exists()){
+    await setDoc(userRef,{
+      uid:user.uid,
+      displayName:user.displayName||"Glovexa User",
+      email:user.email||"",
+      phoneNumber:user.phoneNumber||"",
+      photoURL:user.photoURL||"",
+      bio:"",
+      country:"",
+      createdAt:serverTimestamp()
     });
-
-    snapshot = await getDoc(userRef);
+    snap=await getDoc(userRef);
   }
-
-  const data = snapshot.data();
-
-  $("profileName").textContent =
-    data.displayName || "Glovexa User";
-
-  $("profileBio").textContent = data.bio || "";
-
-  $("profileCountry").textContent =
-    data.country ? "🌍 " + data.country : "";
-
-  $("profilePhoto").src =
-    data.photoURL ||
-    user.photoURL ||
-    "https://placehold.co/100x100?text=User";
+  const data=snap.data();
+  profileCache.set(user.uid,data);
+  $("profileName").textContent=data.displayName||user.displayName||"Glovexa User";
+  $("profileBio").textContent=data.bio||"";
+  $("profileCountry").textContent=data.country?"🌍 "+data.country:"";
+  $("profilePhoto").src=data.photoURL||user.photoURL||DEFAULT_AVATAR;
 }
 
-// AUTH STATE
-watchAuth(async user => {
-  currentUser = user;
-
-  if (user) {
+watchAuth(async user=>{
+  currentUser=user;
+  if(user){
     $("authScreen").classList.add("hidden");
     $("mainApp").classList.remove("hidden");
-
-    try {
+    try{
       await loadProfile(user);
-
-      if (user.isAnonymous) {
-        $("myPosts").textContent =
-          "Create an account to publish and manage your posts.";
-      }
-
       await loadFeed();
-
-    } catch (error) {
+    }catch(error){
       console.error(error);
-      notify("Could not load your profile: " + error.message);
+      notify("Could not load Glovexa: "+error.message);
     }
-
-  } else {
+  }else{
     $("mainApp").classList.add("hidden");
     $("authScreen").classList.remove("hidden");
   }
 });
 
-// MEDIA UPLOAD
-async function uploadMedia(file) {
-  if (file.size > 50 * 1024 * 1024) {
-    throw new Error("File is too large. Maximum size is 50 MB.");
-  }
-
-  const type = file.type.startsWith("video/") ? "video" : "image";
-
-  if (!file.type.startsWith("image/") &&
-      !file.type.startsWith("video/")) {
-    throw new Error("Select an image or video.");
-  }
-
-  const data = new FormData();
-  data.append("file", file);
-  data.append("upload_preset", "glovexa_unsigned");
-
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/v1xzwtfc/${type}/upload`,
-    {method:"POST",body:data}
-  );
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.error?.message || "Upload failed.");
-  }
-
-  return result.secure_url;
+async function uploadMedia(file){
+  const maxBytes=100*1024*1024;
+  if(file.size>maxBytes) throw new Error("File is larger than 100 MB. Choose a smaller file for this upload method.");
+  const isImage=file.type.startsWith("image/");
+  const isVideo=file.type.startsWith("video/");
+  const isAudio=file.type.startsWith("audio/");
+  if(!isImage&&!isVideo&&!isAudio) throw new Error("Choose an image, video or audio file.");
+  const resourceType=isImage?"image":"video";
+  const data=new FormData();
+  data.append("file",file);
+  data.append("upload_preset","glovexa_unsigned");
+  const response=await fetch(`https://api.cloudinary.com/v1_1/v1xzwtfc/${resourceType}/upload`,{
+    method:"POST",body:data
+  });
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.error?.message||"Media upload failed.");
+  return {url:result.secure_url,type:isImage?"image":isVideo?"video":"audio"};
 }
 
-// CREATE POST
-$("publishPost").addEventListener("click", async () => {
-  if (!currentUser || isGuest()) {
-    return notify("Create an account or sign in to publish.");
-  }
-
-  const caption = $("postCaption").value.trim();
-  const file = $("postFile").files[0];
-
-  if (!caption && !file) {
-    return notify("Write something or select a photo/video.");
-  }
-
-  const button = $("publishPost");
-  button.disabled = true;
-  button.textContent = "Publishing...";
-
-  try {
-    let mediaUrl = "";
-
-    if (file) mediaUrl = await uploadMedia(file);
-
-    await addDoc(collection(db, "posts"), {
-      authorId: currentUser.uid,
-      authorName: currentUser.displayName || "Glovexa User",
-      text: caption,
-      mediaUrl,
-      mediaType: file?.type.startsWith("video/") ? "video" : "image",
-      privacy: "public",
-      createdAt: serverTimestamp()
+$("publishPost").addEventListener("click",async()=>{
+  if(!currentUser||isGuest()) return notify("Create an account or sign in to publish.");
+  const caption=$("postCaption").value.trim();
+  const title=$("postTitle").value.trim();
+  const file=$("postFile").files[0];
+  if(!caption&&!file) return notify("Write something or choose media.");
+  const button=$("publishPost");
+  button.disabled=true;
+  button.textContent="Uploading and publishing...";
+  try{
+    let media={url:"",type:"text"};
+    if(file) media=await uploadMedia(file);
+    const profile=profileCache.get(currentUser.uid)||{};
+    await addDoc(collection(db,"posts"),{
+      authorId:currentUser.uid,
+      authorName:profile.displayName||currentUser.displayName||"Glovexa User",
+      authorPhotoURL:profile.photoURL||currentUser.photoURL||"",
+      title,
+      text:caption,
+      mediaUrl:media.url,
+      mediaType:media.type,
+      privacy:"public",
+      createdAt:serverTimestamp()
     });
-
-    $("postCaption").value = "";
-    $("postFile").value = "";
-
+    $("postCaption").value="";
+    $("postTitle").value="";
+    $("postFile").value="";
     notify("Your post was published.");
-    showPage("homePage");
-
-  } catch (error) {
-    console.error(error);
-    notify("Post failed: " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Publish post";
+    window.showPage("homePage");
+  }catch(error){
+    console.error("Publish post:",error);
+    notify("Post failed: "+error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent="Publish post";
   }
 });
 
-// DISPLAY POSTS
-function createPostCard(post, container) {
-  const card = document.createElement("div");
-  card.className = "card";
+async function getCreatorProfile(uid){
+  if(profileCache.has(uid)) return profileCache.get(uid);
+  try{
+    const snap=await getDoc(doc(db,"users",uid));
+    const data=snap.exists()?snap.data():{};
+    profileCache.set(uid,data);
+    return data;
+  }catch(error){
+    console.warn("Could not load creator profile",error);
+    return {};
+  }
+}
 
-  const author = document.createElement("strong");
-  author.textContent = post.authorName || "Glovexa User";
-  card.appendChild(author);
+function makeButton(label,handler){
+  const button=document.createElement("button");
+  button.type="button";
+  button.textContent=label;
+  button.addEventListener("click",handler);
+  return button;
+}
 
-  const text = document.createElement("p");
-  text.className = "post-text";
-  text.textContent = post.text || "";
-  card.appendChild(text);
+async function toggleLike(postId,button,countNode){
+  if(!currentUser||isGuest()) return notify("Sign in with an account to like posts.");
+  const likeId=postId+"_"+currentUser.uid;
+  const likeRef=doc(db,"likes",likeId);
+  try{
+    const snap=await getDoc(likeRef);
+    if(snap.exists()){
+      await deleteDoc(likeRef);
+      button.classList.remove("active");
+      button.textContent="♡ Like";
+    }else{
+      await setDoc(likeRef,{
+        postId,
+        userId:currentUser.uid,
+        createdAt:serverTimestamp()
+      });
+      button.classList.add("active");
+      button.textContent="♥ Liked";
+    }
+    const likes=await getDocs(query(collection(db,"likes"),where("postId","==",postId),limit(500)));
+    countNode.textContent=likes.size+" likes";
+  }catch(error){
+    console.error(error);
+    notify("Like failed: "+error.message);
+  }
+}
 
-  if (post.mediaUrl) {
-    if (post.mediaType === "video") {
-      const video = document.createElement("video");
-      video.src = post.mediaUrl;
-      video.controls = true;
-      video.playsInline = true;
-      video.className = "post-media";
+async function loadComments(postId,box){
+  box.innerHTML="";
+  try{
+    const snap=await getDocs(query(collection(db,"comments"),where("postId","==",postId),limit(50)));
+    const rows=[];
+    snap.forEach(d=>rows.push(d.data()));
+    rows.sort((a,b)=>{
+      const ta=a.createdAt?.toMillis?.()||0;
+      const tb=b.createdAt?.toMillis?.()||0;
+      return ta-tb;
+    });
+    if(!rows.length){
+      const empty=document.createElement("p");
+      empty.className="muted";
+      empty.textContent="No comments yet.";
+      box.appendChild(empty);
+    }
+    rows.forEach(comment=>{
+      const item=document.createElement("div");
+      item.className="comment-item";
+      const name=document.createElement("strong");
+      name.textContent=(comment.userName||"Glovexa User")+":";
+      const body=document.createElement("span");
+      body.textContent=comment.text||"";
+      item.append(name,body);
+      box.appendChild(item);
+    });
+  }catch(error){
+    const p=document.createElement("p");
+    p.className="muted";
+    p.textContent="Could not load comments: "+error.message;
+    box.appendChild(p);
+  }
+}
+
+async function addComment(postId,input,box){
+  if(!currentUser||isGuest()) return notify("Sign in with an account to comment.");
+  const text=input.value.trim();
+  if(!text) return;
+  if(text.length>2000) return notify("Comment is too long.");
+  try{
+    const profile=profileCache.get(currentUser.uid)||{};
+    await addDoc(collection(db,"comments"),{
+      postId,
+      userId:currentUser.uid,
+      userName:profile.displayName||currentUser.displayName||"Glovexa User",
+       text,
+      createdAt:serverTimestamp()
+    });
+    input.value="";
+    await loadComments(postId,box);
+  }catch(error){
+    console.error(error);
+    notify("Comment failed: "+error.message);
+  }
+}
+
+async function toggleSave(postId,button){
+  if(!currentUser||isGuest()) return notify("Sign in with an account to save posts.");
+  const ref=doc(db,"users",currentUser.uid,"saved_posts",postId);
+  try{
+    const snap=await getDoc(ref);
+    if(snap.exists()){
+      await deleteDoc(ref);
+      button.classList.remove("active");
+      button.textContent="☆ Save";
+    }else{
+      await setDoc(ref,{postId,createdAt:serverTimestamp()});
+      button.classList.add("active");
+      button.textContent="★ Saved";
+    }
+  }catch(error){
+    console.error(error);
+    notify("Save failed. Check your Firestore rules: "+error.message);
+  }
+}
+
+async function toggleCreatorSubscription(creatorId,button){
+  if(!currentUser||isGuest()) return notify("Sign in with an account to subscribe to creators.");
+  if(creatorId===currentUser.uid) return notify("You cannot subscribe to yourself.");
+  const ref=doc(db,"users",currentUser.uid,"subscriptions",creatorId);
+  try{
+    const snap=await getDoc(ref);
+    if(snap.exists()){
+      await deleteDoc(ref);
+      button.classList.remove("active");
+      button.textContent="＋ Subscribe";
+    }else{
+      await setDoc(ref,{creatorId,createdAt:serverTimestamp()});
+      button.classList.add("active");
+      button.textContent="✓ Subscribed";
+      notify("You subscribed to this creator. Automatic new-post alerts need the notification backend.");
+    }
+  }catch(error){
+    console.error(error);
+    notify("Subscription could not be saved. Firestore subscription rules must be added first.");
+  }
+}
+
+async function downloadMedia(url,fileName){
+  try{
+    const response=await fetch(url);
+    if(!response.ok) throw new Error("Download request failed.");
+    const blob=await response.blob();
+    const objectUrl=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=objectUrl;
+    a.download=fileName||"glovexa-media";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(objectUrl);
+  }catch(error){
+    window.open(url,"_blank","noopener");
+    notify("Opened the media link. Use your browser's download option.");
+  }
+}
+
+async function createPostCard(postId,post,container){
+  const card=document.createElement("article");
+  card.className="card";
+  const header=document.createElement("div");
+  header.className="post-head";
+  const avatar=document.createElement("img");
+  avatar.className="post-avatar";
+  avatar.alt="Creator profile picture";
+  avatar.src=post.authorPhotoURL||DEFAULT_AVATAR;
+  const titleArea=document.createElement("div");
+  titleArea.style.flex="1";
+  const author=document.createElement("div");
+  author.className="post-author";
+  author.textContent=post.authorName||"Glovexa User";
+  const meta=document.createElement("div");
+  meta.className="post-meta";
+  meta.textContent=post.mediaType==="video"?"Video post":post.mediaType==="audio"?"Music post":"Glovexa post";
+  titleArea.append(author,meta);
+  header.append(avatar,titleArea);
+  card.appendChild(header);
+
+  if(!post.authorPhotoURL&&post.authorId){
+    getCreatorProfile(post.authorId).then(profile=>{
+      if(profile.photoURL) avatar.src=profile.photoURL;
+    });
+  }
+
+  if(post.title){
+    const heading=document.createElement("h3");
+    heading.style.marginTop="12px";
+    heading.textContent=post.title;
+    card.appendChild(heading);
+  }
+  if(post.text){
+    const caption=document.createElement("p");
+    caption.className="post-text";
+    caption.textContent=post.text;
+    card.appendChild(caption);
+  }
+
+  if(post.mediaUrl){
+    if(post.mediaType==="video"){
+      const video=document.createElement("video");
+      video.src=post.mediaUrl;
+      video.controls=true;
+      video.playsInline=true;
+      video.preload="metadata";
+      video.className="post-media";
       card.appendChild(video);
-    } else {
-      const img = document.createElement("img");
-      img.src = post.mediaUrl;
-      img.alt = "Post image";
-      img.loading = "lazy";
-      img.className = "post-media";
+    }else if(post.mediaType==="audio"){
+      const audio=document.createElement("audio");
+      audio.src=post.mediaUrl;
+      audio.controls=true;
+      audio.preload="metadata";
+      audio.className="post-audio";
+      card.appendChild(audio);
+    }else if(post.mediaType==="image"){
+      const img=document.createElement("img");
+      img.src=post.mediaUrl;
+      img.alt="Post image";
+      img.loading="lazy";
+      img.className="post-media";
       card.appendChild(img);
     }
   }
 
-  container.appendChild(card);
-}
+  const stats=document.createElement("div");
+  stats.className="post-stats";
+  stats.textContent="Loading likes...";
+  card.appendChild(stats);
 
-// WORLDWIDE PUBLIC FEED
-async function loadFeed() {
-  const feed = $("feed");
-  feed.textContent = "Loading worldwide posts...";
-
-  try {
-    const q = query(
-      collection(db, "posts"),
-      where("privacy", "==", "public"),
-      orderBy("createdAt", "desc"),
-      limit(30)
-    );
-
-    const snapshot = await getDocs(q);
-    feed.innerHTML = "";
-
-    if (snapshot.empty) {
-      feed.textContent =
-        "No public posts yet. Be the first to post!";
-      return;
+  const actions=document.createElement("div");
+  actions.className="post-actions";
+  const likeButton=makeButton("♡ Like",()=>toggleLike(postId,likeButton,stats));
+  const commentButton=makeButton("💬 Comment",()=>{
+    commentPanel.classList.toggle("hidden");
+    if(!commentPanel.classList.contains("hidden")) loadComments(postId,commentList);
+  });
+  const shareButton=makeButton("↗ Share",async()=>{
+    const shareUrl=location.origin+location.pathname+"?post="+encodeURIComponent(postId);
+    try{
+      if(navigator.share) await navigator.share({title:post.title||"Glovexa post",text:post.text||"See this post on Glovexa",url:shareUrl});
+      else{
+        await navigator.clipboard.writeText(shareUrl);
+        notify("Post link copied.");
+      }
+    }catch(error){
+      if(error.name!=="AbortError") notify("Sharing is unavailable on this browser.");
     }
+  });
+  const saveButton=makeButton("☆ Save",()=>toggleSave(postId,saveButton));
+  const downloadButton=makeButton("⬇ Download",()=>{
+    if(!post.mediaUrl) return notify("This post has no downloadable media.");
+    downloadMedia(post.mediaUrl,"glovexa-"+postId);
+  });
+  const subscribeButton=makeButton("＋ Subscribe",()=>toggleCreatorSubscription(post.authorId,subscribeButton));
+  actions.append(likeButton,commentButton,shareButton,saveButton,downloadButton);
+  if(post.authorId&&post.authorId!==currentUser?.uid) actions.appendChild(subscribeButton);
+  card.appendChild(actions);
 
-    snapshot.forEach(item => {
-      createPostCard(item.data(), feed);
+  const commentPanel=document.createElement("div");
+  commentPanel.className="hidden";
+  const commentList=document.createElement("div");
+  commentList.className="comment-list";
+  const commentBox=document.createElement("div");
+  commentBox.className="comment-box";
+  const input=document.createElement("input");
+  input.type="text";
+  input.maxLength=2000;
+  input.placeholder="Write a comment...";
+  const send=makeButton("Send",()=>addComment(postId,input,commentList));
+  send.className="small-btn";
+  commentBox.append(input,send);
+  commentPanel.append(commentList,commentBox);
+  card.appendChild(commentPanel);
+  container.appendChild(card);
+
+  try{
+    if(currentUser&&!isGuest()){
+      const likeRef=doc(db,"likes",postId+"_"+currentUser.uid);
+      const liked=await getDoc(likeRef);
+      if(liked.exists()){
+        likeButton.classList.add("active");
+        likeButton.textContent="♥ Liked";
+      }
+      const saved=await getDoc(doc(db,"users",currentUser.uid,"saved_posts",postId));
+      if(saved.exists()){
+        saveButton.classList.add("active");
+        saveButton.textContent="★ Saved";
+      }
+      if(post.authorId&&post.authorId!==currentUser.uid){
+        const sub=await getDoc(doc(db,"users",currentUser.uid,"subscriptions",post.authorId));
+        if(sub.exists()){
+          subscribeButton.classList.add("active");
+          subscribeButton.textContent="✓ Subscribed";
+        }
+      }
+    }
+    const likes=await getDocs(query(collection(db,"likes"),where("postId","==",postId),limit(500)));
+    stats.textContent=likes.size+" likes";
+  }catch(error){
+    console.warn("Could not load post interaction state",error);
+    stats.textContent="Post interactions";
+  }
+
+  if(post.authorId&&currentUser&&post.authorId===currentUser.uid){
+    const deleteButton=makeButton("Delete post",async()=>{
+      if(!confirm("Delete this post?")) return;
+      try{
+        await deleteDoc(doc(db,"posts",postId));
+        card.remove();
+        notify("Post deleted.");
+      }catch(error){notify("Could not delete post: "+error.message);}
     });
-
-  } catch (error) {
-    console.error(error);
-    feed.textContent = "Could not load posts: " + error.message;
+    deleteButton.classList.add("danger");
+    actions.appendChild(deleteButton);
   }
 }
 
-// MY POSTS
-async function loadMyPosts() {
-  if (!currentUser) return;
+async function renderPosts(snapshot,container,emptyText){
+  container.innerHTML="";
+  if(snapshot.empty){container.textContent=emptyText;return;}
+  for(const item of snapshot.docs){
+    await createPostCard(item.id,item.data(),container);
+  }
+}
 
-  const container = $("myPosts");
+async function loadFeed(){
+  const feed=$("feed");
+  feed.textContent="Loading worldwide posts...";
+  try{
+    const q=query(collection(db,"posts"),where("privacy","==","public"),orderBy("createdAt","desc"),limit(30));
+    const snapshot=await getDocs(q);
+    await renderPosts(snapshot,feed,"No public posts yet. Be the first to post!");
+  }catch(error){
+    console.error(error);
+    feed.textContent="Could not load posts: "+error.message;
+  }
+}
 
-  if (isGuest()) {
-    container.textContent =
-      "Create an account to publish and manage your posts.";
+async function loadMyPosts(){
+  if(!currentUser)return;
+  const container=$("myPosts");
+  if(isGuest()){
+    container.textContent="Create an account to publish and manage your posts.";
     return;
   }
-
-  container.textContent = "Loading your posts...";
-
-  try {
-    const q = query(
-      collection(db, "posts"),
-      where("authorId", "==", currentUser.uid),
-      orderBy("createdAt", "desc"),
-      limit(30)
-    );
-
-    const snapshot = await getDocs(q);
-    container.innerHTML = "";
-
-    if (snapshot.empty) {
-      container.textContent = "You have not posted yet.";
-      return;
-    }
-
-    snapshot.forEach(item => {
-      createPostCard(item.data(), container);
-    });
-
-  } catch (error) {
+  container.textContent="Loading your posts...";
+  try{
+    const q=query(collection(db,"posts"),where("authorId","==",currentUser.uid),orderBy("createdAt","desc"),limit(30));
+    const snapshot=await getDocs(q);
+    await renderPosts(snapshot,container,"You have not posted yet.");
+  }catch(error){
     console.error(error);
-    container.textContent = "Could not load your posts: " + error.message;
+    container.textContent="Could not load your posts: "+error.message;
   }
 }
 
-// PUBLIC REELS
-async function loadReels() {
-  const container = $("reelsFeed");
-  container.textContent = "Loading reels...";
-
-  try {
-    const q = query(
-      collection(db, "reels"),
-      where("privacy", "==", "public"),
-      orderBy("createdAt", "desc"),
-      limit(20)
-    );
-
-    const snapshot = await getDocs(q);
-    container.innerHTML = "";
-
-    if (snapshot.empty) {
-      container.textContent = "No public reels yet.";
-      return;
-    }
-
-    snapshot.forEach(item => {
-      const reel = item.data();
-      if (!reel.mediaUrl) return;
-
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const author = document.createElement("h3");
-      author.textContent = reel.authorName || "Glovexa Creator";
-
-      const video = document.createElement("video");
-      video.src = reel.mediaUrl;
-      video.controls = true;
-      video.playsInline = true;
-      video.className = "post-media";
-
-      const caption = document.createElement("p");
-      caption.textContent = reel.caption || reel.text || "";
-
-      card.append(author, video, caption);
+async function loadReels(){
+  const container=$("reelsFeed");
+  container.textContent="Loading reels...";
+  try{
+    const q=query(collection(db,"reels"),where("privacy","==","public"),orderBy("createdAt","desc"),limit(20));
+    const snapshot=await getDocs(q);
+    container.innerHTML="";
+    if(snapshot.empty){container.textContent="No public reels yet.";return;}
+    snapshot.forEach(item=>{
+      const reel=item.data();
+      if(!reel.mediaUrl)return;
+      const card=document.createElement("div");
+      card.className="card";
+      const name=document.createElement("strong");
+      name.textContent=reel.authorName||"Glovexa Creator";
+      const video=document.createElement("video");
+      video.src=reel.mediaUrl;
+      video.controls=true;
+      video.playsInline=true;
+      video.className="post-media";
+      const caption=document.createElement("p");
+      caption.className="post-text";
+      caption.textContent=reel.caption||reel.text||"";
+      card.append(name,video,caption);
       container.appendChild(card);
     });
-  } catch (error) {
+  }catch(error){
     console.error(error);
-    container.textContent = "Could not load reels: " + error.message;
+    container.textContent="Could not load reels: "+error.message;
   }
 }
 
-// SEARCH PUBLIC POSTS
-let searchTimer;
-
-$("searchInput").addEventListener("input", event => {
+$("searchInput").addEventListener("input",event=>{
   clearTimeout(searchTimer);
-
-  const term = event.target.value.trim().toLowerCase();
-  const results = $("searchResults");
-
-  if (!term) {
-    results.innerHTML = "";
-    return;
-  }
-
-  searchTimer = setTimeout(async () => {
-    results.textContent = "Searching public posts...";
-
-    try {
-      const snapshot = await getDocs(
-        query(
-          collection(db, "posts"),
-          where("privacy", "==", "public"),
-          limit(50)
-        )
-      );
-
-      results.innerHTML = "";
-      let count = 0;
-
-      snapshot.forEach(item => {
-        const post = item.data();
-
-        if (
-          (post.text || "").toLowerCase().includes(term) ||
-          (post.authorName || "").toLowerCase().includes(term)
-        ) {
-          createPostCard(post, results);
+  const term=event.target.value.trim().toLowerCase();
+  const results=$("searchResults");
+  if(!term){results.innerHTML="";return;}
+  searchTimer=setTimeout(async()=>{
+    results.textContent="Searching public posts...";
+    try{
+      const snapshot=await getDocs(query(collection(db,"posts"),where("privacy","==","public"),limit(50)));
+      results.innerHTML="";
+      let count=0;
+      for(const item of snapshot.docs){
+        const post=item.data();
+        if((post.text||"").toLowerCase().includes(term)||(post.title||"").toLowerCase().includes(term)||(post.authorName||"").toLowerCase().includes(term)){
+          await createPostCard(item.id,post,results);
           count++;
         }
-      });
-
-      if (!count) results.textContent = "No matching public posts.";
-
-    } catch (error) {
-      results.textContent = "Search failed: " + error.message;
+      }
+      if(!count)results.textContent="No matching public posts.";
+    }catch(error){
+      console.error(error);
+      results.textContent="Search failed: "+error.message;
     }
-  }, 350);
+  },350);
 });
 
-// EDIT PROFILE
-$("editProfile").addEventListener("click", async () => {
-  if (!currentUser || isGuest()) {
-    return notify("Please create an account first.");
-  }
-
-  const name = prompt("Enter your display name:", $("profileName").textContent);
-  if (name === null || !name.trim()) return;
-
-  const bio = prompt("Enter your biography:", $("profileBio").textContent);
-  if (bio === null) return;
-
-  const country = prompt("Enter your country:");
-  if (country === null) return;
-
-  try {
-    await updateDoc(doc(db, "users", currentUser.uid), {
-      displayName: name.trim(),
-      bio: bio.trim(),
-      country: country.trim(),
-      updatedAt: serverTimestamp()
-    });
-
+$("editProfile").addEventListener("click",async()=>{
+  if(!currentUser||isGuest())return notify("Please create an account first.");
+  const old=profileCache.get(currentUser.uid)||{};
+  const name=prompt("Enter your display name:",old.displayName||currentUser.displayName||"");
+  if(name===null||!name.trim())return;
+  const bio=prompt("Enter your biography:",old.bio||"");
+  if(bio===null)return;
+  const country=prompt("Enter your country:",old.country||"");
+  if(country===null)return;
+  const photoURL=prompt("Enter a profile picture URL (leave blank to keep current):","");
+  try{
+    const changes={
+      displayName:name.trim(),
+      bio:bio.trim(),
+      country:country.trim(),
+      updatedAt:serverTimestamp()
+    };
+    if(photoURL&&photoURL.trim())changes.photoURL=photoURL.trim();
+    await updateDoc(doc(db,"users",currentUser.uid),changes);
+    profileCache.delete(currentUser.uid);
     await loadProfile(currentUser);
     notify("Profile updated.");
-
-  } catch (error) {
-    notify("Profile update failed: " + error.message);
-  }
+  }catch(error){notify("Profile update failed: "+error.message);}
 });
 
-$("profileSignIn").addEventListener("click", showAuth);
+$("profileSignIn").addEventListener("click",window.showAuth);
 
-// SIGN OUT
-async function signOutUser() {
-  try {
-    await logout();
-  } catch (error) {
-    notify("Sign out failed: " + error.message);
-  }
+async function signOutUser(){
+  try{await logout();}
+  catch(error){notify("Sign out failed: "+error.message);}
 }
+$("logoutButton").addEventListener("click",signOutUser);
+$("settingsLogout").addEventListener("click",signOutUser);
 
-$("logoutButton").addEventListener("click", signOutUser);
-$("settingsLogout").addEventListener("click", signOutUser);
-
-console.log("Glovexa V3 loaded.");
-
+console.log("Glovexa V3 post system loaded.");
 </script>
 
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("Service worker:", error));
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./sw.js").catch(error=>console.error("Service worker:",error));
   });
 }
 </script>
-
 </body>
 </html>
