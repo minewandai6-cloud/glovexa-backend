@@ -1,7 +1,12 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // =====================================
+    // SECURITY FUNCTIONS
+    // =====================================
 
     function signedIn() {
       return request.auth != null;
@@ -20,69 +25,128 @@ service cloud.firestore {
       return value in ['public', 'followers', 'private'];
     }
 
+    function validMediaType(value) {
+      return value in ['text', 'image', 'video', 'audio'];
+    }
+
+    // =====================================
     // PRIVATE USER ACCOUNTS
+    // =====================================
+
     match /users/{uid} {
+
       allow read: if isOwner(uid) || isAdmin();
 
       allow create: if isOwner(uid)
         && request.resource.data.uid == uid
-        && !request.resource.data.keys().hasAny([
-          'coins', 'role', 'isAdmin'
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'phoneNumber',
+          'photoURL',
+          'createdAt'
         ]);
 
-      allow update: if isAdmin()
-        || (
-          isOwner(uid)
-          && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly([
-              'displayName',
-              'photoURL',
-              'bio',
-              'country',
-              'coverURL',
-              'website',
-              'updatedAt'
-            ])
-        );
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'displayName',
+            'photoURL',
+            'bio',
+            'country',
+            'coverURL',
+            'website',
+            'updatedAt'
+          ]);
 
       allow delete: if isAdmin();
 
+      // SAVED POSTS
       match /saved_posts/{postId} {
-        allow read, write: if isOwner(uid);
-      }
 
-      match /subscriptions/{creatorId} {
-        allow read, write: if isOwner(uid)
-          && creatorId != uid;
-      }
-
-      match /followers/{followerId} {
-        allow read: if true;
-
-        allow create: if signedIn()
-          && followerId == request.auth.uid
-          && request.resource.data.userId == request.auth.uid;
-
-        allow delete: if signedIn()
-          && followerId == request.auth.uid;
-      }
-
-      match /following/{targetId} {
         allow read: if isOwner(uid);
 
         allow create: if isOwner(uid)
-          && request.resource.data.userId == targetId
-          && targetId != uid;
+          && request.resource.data.keys().hasOnly([
+            'postId',
+            'createdAt'
+          ])
+          && request.resource.data.postId == postId;
 
         allow delete: if isOwner(uid);
+
+        allow update: if false;
+      }
+
+      // CREATOR SUBSCRIPTIONS
+      match /subscriptions/{creatorId} {
+
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid)
+          && creatorId != uid
+          && request.resource.data.keys().hasOnly([
+            'creatorId',
+            'createdAt'
+          ])
+          && request.resource.data.creatorId == creatorId;
+
+        allow delete: if isOwner(uid);
+
+        allow update: if false;
+      }
+
+      // FOLLOWING
+      match /following/{targetId} {
+
+        allow read: if isOwner(uid);
+
+        allow create: if isOwner(uid)
+          && targetId != uid
+          && request.resource.data.keys().hasOnly([
+            'userId',
+            'targetId',
+            'createdAt'
+          ])
+          && request.resource.data.userId == uid
+          && request.resource.data.targetId == targetId;
+
+        allow delete: if isOwner(uid);
+
+        allow update: if false;
+      }
+
+      // FOLLOWERS
+      match /followers/{followerId} {
+
+        allow read: if isOwner(uid);
+
+        allow create: if signedIn()
+          && request.auth.uid == followerId
+          && followerId != uid
+          && request.resource.data.keys().hasOnly([
+            'userId',
+            'createdAt'
+          ])
+          && request.resource.data.userId == followerId;
+
+        allow delete: if signedIn()
+          && request.auth.uid == followerId;
+
+        allow update: if false;
       }
     }
 
+    // =====================================
     // PUBLIC PROFILES
+    // =====================================
+
     match /public_profiles/{uid} {
+
       allow read: if true;
 
-      allow create, update: if isOwner(uid)
+      allow create: if isOwner(uid)
         && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly([
           'uid',
@@ -96,62 +160,114 @@ service cloud.firestore {
           'updatedAt'
         ]);
 
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'displayName',
+            'username',
+            'photoURL',
+            'coverURL',
+            'bio',
+            'country',
+            'website',
+            'updatedAt'
+          ]);
+
       allow delete: if isOwner(uid) || isAdmin();
     }
 
+    // =====================================
     // POSTS
+    // =====================================
+
     match /posts/{postId} {
+
       allow read: if resource.data.privacy == 'public'
         || (signedIn() && resource.data.authorId == request.auth.uid)
         || isAdmin();
 
       allow create: if signedIn()
         && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'authorId',
+          'authorName',
+          'authorPhotoURL',
+          'title',
+          'text',
+          'mediaUrl',
+          'mediaType',
+          'privacy',
+          'createdAt',
+          'updatedAt'
+        ])
         && validPrivacy(request.resource.data.privacy)
-        && request.resource.data.mediaType in [
-          'text', 'image', 'video', 'audio'
-        ];
+        && validMediaType(request.resource.data.mediaType)
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 5000;
 
-      allow update: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.authorId == request.auth.uid
-          && request.resource.data.authorId == resource.data.authorId
-          && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly([
-              'title', 'text', 'mediaUrl',
-              'mediaType', 'privacy'
-            ])
-          && validPrivacy(request.resource.data.privacy)
-        );
+      allow update: if signedIn()
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'title',
+            'text',
+            'mediaUrl',
+            'mediaType',
+            'privacy',
+            'updatedAt'
+          ])
+        && validPrivacy(request.resource.data.privacy)
+        && validMediaType(request.resource.data.mediaType)
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 5000;
 
-      allow delete: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.authorId == request.auth.uid
-        );
+      allow delete: if signedIn()
+        && (resource.data.authorId == request.auth.uid || isAdmin());
     }
 
+    // =====================================
     // LIKES
+    // =====================================
+
     match /likes/{likeId} {
-      allow read: if true;
+
+      allow read: if signedIn();
 
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.keys().hasOnly([
-          'userId', 'postId', 'createdAt'
-        ]);
+          'postId',
+          'userId',
+          'createdAt'
+        ])
+        && likeId == request.resource.data.postId
+          + '_' + request.auth.uid;
 
       allow delete: if signedIn()
         && resource.data.userId == request.auth.uid;
+
+      allow update: if false;
     }
 
+    // =====================================
     // COMMENTS
+    // =====================================
+
     match /comments/{commentId} {
-      allow read: if true;
+
+      allow read: if signedIn();
 
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'postId',
+          'userId',
+          'userName',
+          'userPhotoURL',
+          'text',
+          'createdAt'
+        ])
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 2000;
@@ -164,192 +280,177 @@ service cloud.firestore {
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 2000;
 
-      allow delete: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.userId == request.auth.uid
-        );
-    }
-
-    // REELS
-    match /reels/{reelId} {
-      allow read: if resource.data.privacy == 'public'
-        || (signedIn() && resource.data.authorId == request.auth.uid)
-        || isAdmin();
-
-      allow create: if signedIn()
-        && request.resource.data.authorId == request.auth.uid;
-
-      allow update, delete: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.authorId == request.auth.uid
-        );
-    }
-
-    // STORIES
-    match /stories/{storyId} {
-      allow read: if resource.data.expiresAt > request.time
-        && (
-          resource.data.privacy == 'public'
-          || (signedIn() && resource.data.authorId == request.auth.uid)
-        );
-
-      allow create: if signedIn()
-        && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.expiresAt is timestamp
-        && request.resource.data.expiresAt > request.time
-        && request.resource.data.expiresAt
-          <= request.time + duration.value(24, 'h');
-
       allow delete: if signedIn()
-        && resource.data.authorId == request.auth.uid;
+        && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
-    // THREADS AND PRIVATE MESSAGES
-    match /threads/{threadId} {
-      allow read: if signedIn()
-        && request.auth.uid in resource.data.members;
+    // =====================================
+    // 24-HOUR STORIES
+    // =====================================
 
-      allow create: if signedIn()
-        && request.auth.uid in request.resource.data.members
-        && request.resource.data.members is list
-        && request.resource.data.members.size() == 2;
+    match /stories/{storyId} {
 
-      allow update: if signedIn()
-        && request.auth.uid in resource.data.members
-        && request.resource.data.members == resource.data.members;
-
-      allow delete: if isAdmin();
-
-      match /messages/{messageId} {
-        function isMember() {
-          return signedIn()
-            && request.auth.uid in get(
-              /databases/$(database)/documents/threads/$(threadId)
-            ).data.members;
-        }
-
-        allow read: if isMember();
-
-        allow create: if isMember()
-          && request.resource.data.senderId == request.auth.uid
-          && request.resource.data.text is string
-          && request.resource.data.text.size() <= 4000;
-
-        allow update, delete: if isAdmin()
-          || (
-            isMember()
-            && resource.data.senderId == request.auth.uid
-          );
-      }
-    }
-
-    // MARKETPLACE
-    match /marketplace_listings/{listingId} {
-      allow read: if resource.data.status == 'active'
-        || (signedIn() && resource.data.sellerId == request.auth.uid);
-
-      allow create: if signedIn()
-        && request.resource.data.sellerId == request.auth.uid
-        && request.resource.data.price is number
-        && request.resource.data.price > 0;
-
-      allow update, delete: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.sellerId == request.auth.uid
-        );
-    }
-
-    // COURSES
-    match /courses/{id} {
-      allow read: if true;
-
-      allow create: if signedIn()
-        && request.resource.data.authorId == request.auth.uid;
-
-      allow update, delete: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.authorId == request.auth.uid
-        );
-    }
-
-    // EVENTS
-    match /events/{id} {
-      allow read: if true;
-
-      allow create: if signedIn()
-        && request.resource.data.authorId == request.auth.uid;
-
-      allow update, delete: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.authorId == request.auth.uid
-        );
-    }
-
-    // BUSINESS PAGES
-    match /business_pages/{id} {
-      allow read: if true;
-
-      allow create: if signedIn()
-        && request.resource.data.authorId == request.auth.uid;
-
-      allow update, delete: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.authorId == request.auth.uid
-        );
-    }
-
-    // REPORTS
-    match /reports/{reportId} {
-      allow read: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.reporterId == request.auth.uid
-        );
-
-      allow create: if signedIn()
-        && request.resource.data.reporterId == request.auth.uid;
-
-      allow update, delete: if isAdmin();
-    }
-
-    // AD REQUESTS
-    match /ad_requests/{adId} {
-      allow read: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.userId == request.auth.uid
-        );
+      allow read: if signedIn();
 
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
-        && request.resource.data.status == 'pending_verification'
-        && request.resource.data.purpose in ['ad_7d', 'ad_30d'];
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'userName',
+          'userPhotoURL',
+          'text',
+          'mediaUrl',
+          'mediaType',
+          'createdAt',
+          'expiresAt'
+        ])
+        && validMediaType(request.resource.data.mediaType)
+        && request.resource.data.expiresAt > request.time;
 
-      allow update, delete: if isAdmin();
+      allow update: if false;
+
+      allow delete: if signedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
-    // ORDERS
-    match /orders/{orderId} {
-      allow read: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.buyerId == request.auth.uid
-        );
+    // =====================================
+    // REELS
+    // =====================================
+
+    match /reels/{reelId} {
+
+      allow read: if signedIn();
 
       allow create: if signedIn()
-        && request.resource.data.buyerId == request.auth.uid
-        && request.resource.data.status == 'pending_verification';
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'authorId',
+          'authorName',
+          'authorPhotoURL',
+          'mediaUrl',
+          'caption',
+          'createdAt'
+        ])
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaUrl.size() > 0;
 
-      allow update, delete: if isAdmin();
+      allow update: if signedIn()
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'caption',
+            'mediaUrl'
+          ]);
+
+      allow delete: if signedIn()
+        && (resource.data.authorId == request.auth.uid || isAdmin());
     }
 
-    // DEFAULT DENY
+    // =====================================
+    // CHAT THREADS
+    // =====================================
+
+    match /threads/{threadId} {
+
+      function isMember() {
+        return signedIn()
+          && request.auth.uid in resource.data.members;
+      }
+
+      allow read: if isMember() || isAdmin();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'members',
+          'type',
+          'createdAt',
+          'lastMessage',
+          'groupName',
+          'createdBy'
+        ])
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members is list
+        && request.resource.data.members.size() >= 2
+        && request.resource.data.members.size() <= 100
+        && (
+          (
+            request.resource.data.type == 'direct'
+            && request.resource.data.members.size() == 2
+            && request.resource.data.members[0]
+              != request.resource.data.members[1]
+          )
+          ||
+          (
+            request.resource.data.type == 'group'
+            && request.resource.data.members.size() >= 3
+            && request.resource.data.createdBy == request.auth.uid
+          )
+        );
+
+      allow update: if isMember()
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'lastMessage',
+            'updatedAt'
+          ]);
+
+      allow delete: if isAdmin();
+
+      // MESSAGES
+      match /messages/{messageId} {
+
+        function threadMember() {
+          return signedIn()
+            && request.auth.uid in
+              get(/databases/$(database)/documents/threads/$(threadId))
+                .data.members;
+        }
+
+        allow read: if threadMember();
+
+        allow create: if threadMember()
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.keys().hasOnly([
+            'senderId',
+            'text',
+            'mediaUrl',
+            'createdAt'
+          ])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 4000;
+
+        allow update: if false;
+
+        allow delete: if threadMember()
+          && resource.data.senderId == request.auth.uid;
+      }
+    }
+
+    // =====================================
+    // REPORTS
+    // =====================================
+
+    match /reports/{reportId} {
+
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'reporterId',
+          'reportedUserId',
+          'postId',
+          'reason',
+          'details',
+          'createdAt'
+        ]);
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // =====================================
+    // DEFAULT SECURITY
+    // =====================================
+
     match /{document=**} {
       allow read, write: if false;
     }
