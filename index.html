@@ -577,6 +577,7 @@ $("sendMessage").addEventListener("click", async () => {
 });
 
 // Glovexa AI
+
 async function askGlovexaAI() {
   const promptText = $("aiInput").value.trim();
   if (!promptText) return;
@@ -594,8 +595,13 @@ async function askGlovexaAI() {
     const response = await fetch(
       "https://glovexa-ai-backend-202.onrender.com/api/chat",
       {
-        method:"POST",
-                body: JSON.stringify({message: promptText})
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: promptText
+        })
       }
     );
 
