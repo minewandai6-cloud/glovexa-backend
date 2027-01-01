@@ -5,6 +5,9 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInAnonymously,
+  browserLocalPersistence,
+  setPersistence,
   RecaptchaVerifier,
   signInWithPhoneNumber,
   onAuthStateChanged,
@@ -32,7 +35,13 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// GOOGLE SIGN IN
+// KEEP USERS SIGNED IN
+const authReady = setPersistence(
+  auth,
+  browserLocalPersistence
+);
+
+// GOOGLE LOGIN
 const googleProvider = new GoogleAuthProvider();
 
 googleProvider.setCustomParameters({
@@ -40,14 +49,23 @@ googleProvider.setCustomParameters({
 });
 
 export async function googleLogin() {
-  return await signInWithPopup(auth, googleProvider);
+  await authReady;
+  return signInWithPopup(auth, googleProvider);
 }
 
-// PHONE SIGN IN
+// GUEST LOGIN
+export async function guestLogin() {
+  await authReady;
+  return signInAnonymously(auth);
+}
+
+// PHONE VERIFICATION
 let recaptchaVerifier = null;
 let recaptchaRenderPromise = null;
 
 export async function setupRecaptcha(containerId) {
+  await authReady;
+
   if (recaptchaVerifier) {
     return recaptchaRenderPromise;
   }
@@ -58,10 +76,10 @@ export async function setupRecaptcha(containerId) {
     {
       size: "normal",
       callback: () => {
-        console.log("Glovexa verification successful");
+        console.log("Glovexa phone verification ready.");
       },
       "expired-callback": () => {
-        console.log("Glovexa verification expired");
+        console.log("Glovexa verification expired.");
       }
     }
   );
@@ -78,13 +96,15 @@ export async function setupRecaptcha(containerId) {
 }
 
 export async function sendPhoneCode(phoneNumber) {
+  await authReady;
+
   if (!recaptchaVerifier) {
     await setupRecaptcha("recaptcha-container");
   } else {
     await recaptchaRenderPromise;
   }
 
-  return await signInWithPhoneNumber(
+  return signInWithPhoneNumber(
     auth,
     phoneNumber,
     recaptchaVerifier
@@ -97,8 +117,8 @@ export function watchAuth(callback) {
 }
 
 // SIGN OUT
-export function logout() {
+export async function logout() {
   return signOut(auth);
 }
 
-console.log("Glovexa Firebase initialized.");
+console.log("Glovexa Firebase V3 initialized.");
