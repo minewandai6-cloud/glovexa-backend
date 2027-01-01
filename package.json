@@ -1,8 +1,8 @@
 
 {
   "name": "glovexa-backend",
-  "version": "1.0.0",
-  "description": "Glovexa social platform backend",
+  "version": "3.0.0",
+  "description": "Glovexa - Connect to world",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
