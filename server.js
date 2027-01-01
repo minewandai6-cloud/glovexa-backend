@@ -2,7 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 
 const app = express();
 
@@ -14,13 +14,16 @@ app.use(helmet());
 const allowedOrigins = (
   process.env.ALLOWED_ORIGINS ||
   "https://minewandai6-cloud.github.io"
-).split(",").map(origin => origin.trim());
+)
+  .split(",")
+  .map(origin => origin.trim());
 
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
+
     return callback(new Error("Origin not allowed"));
   },
   methods: ["GET", "POST", "OPTIONS"],
@@ -45,7 +48,7 @@ const chatLimiter = rateLimit({
 
 app.use("/api", apiLimiter);
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 app.get("/", (req, res) => {
   res.json({
@@ -90,11 +93,11 @@ async function handleAI(req, res) {
 
       return res.status(503).json({
         success: false,
-        error: "Gemini API key is missing in Render."
+        error: "Gemini API key is not configured."
       });
     }
 
-    const response = await fetch(
+    const geminiResponse = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
       {
         method: "POST",
@@ -105,30 +108,35 @@ async function handleAI(req, res) {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are Glovexa AI, a helpful assistant for the Glovexa worldwide social app. Give friendly, accurate and useful answers."
+              text: "You are Glovexa AI, the helpful AI assistant of Glovexa, a worldwide social networking app. Give friendly, accurate, clear and useful answers."
             }]
           },
           contents: [{
             role: "user",
-            parts: [{ text: prompt }]
+            parts: [{
+              text: prompt
+            }]
           }],
           generationConfig: {
-            temperature: 0.7,
             maxOutputTokens: 2048
-          }]
+          }
         }),
         signal: AbortSignal.timeout(55000)
       }
     );
 
-    const data = await response.json();
+    const data = await geminiResponse.json();
 
-    if (!response.ok) {
-      console.error("Gemini API error:", response.status, JSON.stringify(data));
+    if (!geminiResponse.ok) {
+      console.error(
+        "Gemini API error:",
+        geminiResponse.status,
+        JSON.stringify(data)
+      );
 
       return res.status(502).json({
         success: false,
-        error: "Gemini could not answer. Check Render logs."
+        error: "Gemini could not answer. Please check the backend logs."
       });
     }
 
@@ -166,8 +174,22 @@ async function handleAI(req, res) {
 app.post("/api/chat", chatLimiter, handleAI);
 app.post("/api/assistant", chatLimiter, handleAI);
 
+app.use((err, req, res, next) => {
+  console.error("Server error:", err.message);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  res.status(500).json({
+    success: false,
+    error: "A server error occurred."
+  });
+});
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
   console.log("Glovexa AI backend running on port", PORT);
+  console.log("Gemini model:", MODEL);
 });
