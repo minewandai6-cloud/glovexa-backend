@@ -4,8 +4,6 @@ const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
-require("dotenv").config();
-
 const app = express();
 
 app.set("trust proxy", 1);
@@ -33,25 +31,21 @@ app.use(express.json({ limit: "20kb" }));
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 100,
-  standardHeaders: "draft-8",
-  legacyHeaders: false
+  limit: 100
 });
 
 const chatLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 10,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
   message: {
     success: false,
-    error: "Too many messages. Please wait a minute."
+    error: "Too many messages. Please wait."
   }
 });
 
 app.use("/api", apiLimiter);
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
 
 app.get("/", (req, res) => {
   res.json({
@@ -64,13 +58,11 @@ app.get("/", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
-    app: "Glovexa AI",
     status: "online",
     ai: process.env.GEMINI_API_KEY ? "ready" : "not_configured"
   });
 });
 
-// Glovexa AI
 async function handleAI(req, res) {
   try {
     const prompt = String(
@@ -87,7 +79,7 @@ async function handleAI(req, res) {
     if (prompt.length > 4000) {
       return res.status(400).json({
         success: false,
-        error: "Your message is too long."
+        error: "Message is too long."
       });
     }
 
@@ -95,9 +87,10 @@ async function handleAI(req, res) {
 
     if (!apiKey) {
       console.error("GEMINI_API_KEY is missing.");
+
       return res.status(503).json({
         success: false,
-        error: "Glovexa AI is not configured."
+        error: "Gemini API key is missing in Render."
       });
     }
 
@@ -112,7 +105,7 @@ async function handleAI(req, res) {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are Glovexa AI, a helpful, friendly assistant inside the Glovexa worldwide social app. Give clear, accurate and useful answers."
+              text: "You are Glovexa AI, a helpful assistant for the Glovexa worldwide social app. Give friendly, accurate and useful answers."
             }]
           },
           contents: [{
@@ -122,7 +115,7 @@ async function handleAI(req, res) {
           generationConfig: {
             temperature: 0.7,
             maxOutputTokens: 2048
-          }
+          }]
         }),
         signal: AbortSignal.timeout(55000)
       }
@@ -131,15 +124,11 @@ async function handleAI(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error(
-        "Gemini API error:",
-        response.status,
-        JSON.stringify(data)
-      );
+      console.error("Gemini API error:", response.status, JSON.stringify(data));
 
       return res.status(502).json({
         success: false,
-        error: "Gemini could not answer. Check the backend logs."
+        error: "Gemini could not answer. Check Render logs."
       });
     }
 
@@ -149,15 +138,13 @@ async function handleAI(req, res) {
       .trim();
 
     if (!answer) {
-      console.error("Gemini returned no text:", JSON.stringify(data));
+      console.error("Gemini returned no answer:", JSON.stringify(data));
 
       return res.status(502).json({
         success: false,
-        error: "Gemini returned an empty answer. Please try again."
+        error: "Gemini returned an empty answer."
       });
     }
-
-    console.log("Gemini answered successfully.");
 
     return res.json({
       success: true,
@@ -167,7 +154,7 @@ async function handleAI(req, res) {
     });
 
   } catch (error) {
-    console.error("Glovexa AI server error:", error.message);
+    console.error("Glovexa AI error:", error.message);
 
     return res.status(500).json({
       success: false,
@@ -176,12 +163,11 @@ async function handleAI(req, res) {
   }
 }
 
-// Current website endpoint
 app.post("/api/chat", chatLimiter, handleAI);
-
-// Backwards-compatible endpoint
 app.post("/api/assistant", chatLimiter, handleAI);
 
-app.listen(process.env.PORT || 3000, () => {
-  console.log("Glovexa AI backend is running.");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("Glovexa AI backend running on port", PORT);
 });
