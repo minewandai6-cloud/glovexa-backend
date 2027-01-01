@@ -26,6 +26,7 @@ body {
 button,input,textarea {font:inherit}
 button {cursor:pointer}
 .hidden {display:none!important}
+
 .topbar {
   height:60px;
   background:white;
@@ -38,9 +39,10 @@ button {cursor:pointer}
   top:0;
   z-index:10;
 }
-.logo {font-size:25px;font-weight:bold;color:var(--blue)}
+.logo {font-size:24px;font-weight:bold;color:var(--blue)}
 .top-actions {display:flex;gap:15px}
-.top-actions button {background:none;border:0;font-size:23px}
+.top-actions button {background:none;border:0;font-size:22px}
+
 .auth-screen {
   min-height:100vh;
   display:flex;
@@ -74,7 +76,7 @@ button {cursor:pointer}
   margin:10px 0;
   outline-color:var(--blue);
 }
-.primary-btn,.google-btn {
+.primary-btn,.google-btn,.guest-btn {
   width:100%;
   padding:13px;
   border-radius:9px;
@@ -83,6 +85,11 @@ button {cursor:pointer}
 }
 .primary-btn {background:var(--blue);color:white;border:0}
 .google-btn {background:white;border:1px solid var(--border)}
+.guest-btn {
+  background:var(--light);
+  color:var(--blue);
+  border:1px solid #cbdcff;
+}
 button:disabled {opacity:.6;cursor:wait}
 .message {
   font-size:13px;
@@ -90,6 +97,8 @@ button:disabled {opacity:.6;cursor:wait}
   text-align:center;
   overflow-wrap:anywhere;
 }
+.muted {color:var(--muted);font-size:13px}
+
 .app {max-width:900px;margin:auto;padding-bottom:85px}
 .page {display:none;padding:15px}
 .page.active {display:block}
@@ -101,7 +110,11 @@ button:disabled {opacity:.6;cursor:wait}
   margin-bottom:13px;
   border:1px solid var(--border);
 }
-.post-text {white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.post-text {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  margin:10px 0;
+}
 .post-media {
   width:100%;
   max-height:500px;
@@ -142,7 +155,15 @@ button:disabled {opacity:.6;cursor:wait}
   object-fit:cover;
   background:var(--light);
 }
-.muted {color:var(--muted);font-size:13px}
+.guest-label {
+  display:inline-block;
+  background:var(--light);
+  color:var(--blue);
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+  margin-top:8px;
+}
 textarea.field {min-height:90px;resize:vertical}
 #recaptcha-container {margin:12px 0}
 </style>
@@ -150,6 +171,7 @@ textarea.field {min-height:90px;resize:vertical}
 
 <body>
 
+<!-- SIGN IN -->
 <section id="authScreen" class="auth-screen">
   <div class="auth-card">
     <h1>🌍 Glovexa</h1>
@@ -173,112 +195,190 @@ textarea.field {min-height:90px;resize:vertical}
 
     <div id="otp-section" class="hidden">
       <input id="otp" class="field" type="text"
-        inputmode="numeric" placeholder="SMS verification code">
+        inputmode="numeric" autocomplete="one-time-code"
+        placeholder="SMS verification code">
+
       <button id="verify-code" class="primary-btn">
         Verify phone number
       </button>
     </div>
 
+    <hr style="margin:15px 0;border:0;border-top:1px solid #eee">
+
+    <button id="guest-login" class="guest-btn">
+      Continue as Guest
+    </button>
+
+    <p class="muted" style="text-align:center">
+      Explore public Glovexa content without registering.
+    </p>
+
     <p id="auth-message" class="message"></p>
   </div>
 </section>
 
+<!-- MAIN APPLICATION -->
 <div id="mainApp" class="hidden">
 
-  <header class="topbar">
-    <div class="logo">🌍 Glovexa</div>
-    <div class="top-actions">
-      <button onclick="showPage('searchPage')">⌕</button>
-      <button onclick="showPage('notificationsPage')">🔔</button>
+<header class="topbar">
+  <div class="logo">🌍 Glovexa</div>
+
+  <div class="top-actions">
+    <button onclick="showPage('searchPage')">⌕</button>
+    <button onclick="showPage('notificationsPage')">🔔</button>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- HOME -->
+  <section id="homePage" class="page active">
+    <h2 class="section-title">Whole Earth 🌍</h2>
+    <p class="muted">Discover public posts from around the world.</p>
+    <div id="feed" style="margin-top:15px">Loading posts...</div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="searchPage" class="page">
+    <h2 class="section-title">Explore the world</h2>
+
+    <input id="searchInput" class="field"
+      placeholder="Search public posts and people...">
+
+    <div id="searchResults"></div>
+  </section>
+
+  <!-- POST -->
+  <section id="postPage" class="page">
+    <h2 class="section-title">Create a post</h2>
+
+    <div id="guestPostNotice" class="card hidden">
+      <strong>Join Glovexa to publish.</strong>
+      <p class="muted">
+        Create an account or sign in to share posts with the world.
+      </p>
+      <button class="primary-btn" onclick="showAuth()">
+        Sign in or register
+      </button>
     </div>
-  </header>
 
-  <main class="app">
+    <div id="postForm" class="card">
+      <textarea id="postCaption" class="field"
+        placeholder="What's happening around the world?"></textarea>
 
-    <section id="homePage" class="page active">
-      <h2 class="section-title">Whole Earth 🌍</h2>
-      <div id="feed">Loading posts...</div>
-    </section>
+      <input id="postFile" class="field" type="file"
+        accept="image/*,video/*">
 
-    <section id="searchPage" class="page">
-      <h2 class="section-title">Search Glovexa</h2>
-      <input id="searchInput" class="field"
-        placeholder="Search public posts...">
-      <div id="searchResults"></div>
-    </section>
+      <button id="publishPost" class="primary-btn">
+        Publish post
+      </button>
+    </div>
+  </section>
 
-    <section id="postPage" class="page">
-      <h2 class="section-title">Create a post</h2>
-      <div class="card">
-        <textarea id="postCaption" class="field"
-          placeholder="What's happening around the world?"></textarea>
-        <input id="postFile" class="field" type="file"
-          accept="image/*,video/*">
-        <button id="publishPost" class="primary-btn">
-          Publish post
-        </button>
-      </div>
-    </section>
+  <!-- REELS -->
+  <section id="reelsPage" class="page">
+    <h2 class="section-title">Glovexa Reels 🎬</h2>
+    <p class="muted">Discover videos from around the world.</p>
+    <div id="reelsFeed" style="margin-top:15px">Loading reels...</div>
+  </section>
 
-    <section id="reelsPage" class="page">
-      <h2 class="section-title">Glovexa Reels 🎬</h2>
-      <div id="reelsFeed">Loading reels...</div>
-    </section>
+  <!-- CHAT -->
+  <section id="chatPage" class="page">
+    <h2 class="section-title">Messages 💬</h2>
 
-    <section id="chatPage" class="page">
-      <h2 class="section-title">Messages 💬</h2>
-      <div class="card">
-        Welcome to Glovexa Chat.
-        <p class="muted">Messaging is not connected yet.</p>
-      </div>
-    </section>
+    <div class="card">
+      <strong>Welcome to Glovexa Chat.</strong>
+      <p class="muted">
+        Worldwide messaging will be available after the chat system is connected.
+      </p>
+    </div>
+  </section>
 
-    <section id="profilePage" class="page">
-      <div class="card profile-header">
-        <img id="profilePhoto" class="profile-photo" alt="Profile">
-        <h2 id="profileName">Glovexa User</h2>
-        <p id="profileBio" class="muted"></p>
-        <button id="editProfile" class="primary-btn">Edit profile</button>
-      </div>
-      <h3>My posts</h3>
-      <div id="myPosts"></div>
-      <button id="logoutButton" class="google-btn">Sign out</button>
-    </section>
+  <!-- PROFILE -->
+  <section id="profilePage" class="page">
 
-    <section id="notificationsPage" class="page">
-      <h2 class="section-title">Notifications 🔔</h2>
-      <div class="card">No notifications yet.</div>
-    </section>
+    <div class="card profile-header">
+      <img id="profilePhoto" class="profile-photo"
+        alt="Profile picture">
 
-    <section id="settingsPage" class="page">
-      <h2 class="section-title">Glovexa Settings</h2>
-      <div class="card">
-        <button id="settingsLogout" class="google-btn">Sign out</button>
-      </div>
-    </section>
+      <h2 id="profileName">Glovexa User</h2>
+      <p id="profileBio" class="muted"></p>
+      <p id="profileCountry" class="muted"></p>
 
-  </main>
+      <span id="guestBadge" class="guest-label hidden">
+        Guest account
+      </span>
 
-  <nav class="bottom-nav">
-    <button class="active" onclick="showPage('homePage',this)">
-      <span>🏠</span>Home
+      <button id="editProfile" class="primary-btn">
+        Edit profile
+      </button>
+
+      <button id="profileSignIn" class="google-btn hidden">
+        Create an account
+      </button>
+    </div>
+
+    <h3 style="margin-bottom:12px">My posts</h3>
+    <div id="myPosts"></div>
+
+    <button id="logoutButton" class="google-btn">
+      Sign out
     </button>
-    <button onclick="showPage('searchPage',this)">
-      <span>🔎</span>Search
-    </button>
-    <button onclick="showPage('postPage',this)">
-      <span>➕</span>Post
-    </button>
-    <button onclick="showPage('reelsPage',this)">
-      <span>🎬</span>Reels
-    </button>
-    <button onclick="showPage('chatPage',this)">
-      <span>💬</span>Chat
-    </button>
-    <button onclick="showPage('profilePage',this)">
-      <span>👤</span>Profile
-    </button>
-  </nav>
+  </section>
+
+  <!-- NOTIFICATIONS -->
+  <section id="notificationsPage" class="page">
+    <h2 class="section-title">Notifications 🔔</h2>
+
+    <div class="card">
+      Notifications will appear here when the notification system is connected.
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settingsPage" class="page">
+    <h2 class="section-title">Glovexa Settings</h2>
+
+    <div class="card">
+      <p>Account settings</p>
+      <p class="muted">
+        More language, privacy and security settings will be added.
+      </p>
+
+      <button id="settingsLogout" class="google-btn">
+        Sign out
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="active" onclick="showPage('homePage',this)">
+    <span>🏠</span>Home
+  </button>
+
+  <button onclick="showPage('searchPage',this)">
+    <span>🔎</span>Search
+  </button>
+
+  <button onclick="showPage('postPage',this)">
+    <span>➕</span>Post
+  </button>
+
+  <button onclick="showPage('reelsPage',this)">
+    <span>🎬</span>Reels
+  </button>
+
+  <button onclick="showPage('chatPage',this)">
+    <span>💬</span>Chat
+  </button>
+
+  <button onclick="showPage('profilePage',this)">
+    <span>👤</span>Profile
+  </button>
+</nav>
+
 </div>
 
 <script type="module">
@@ -286,6 +386,7 @@ textarea.field {min-height:90px;resize:vertical}
 import {
   db,
   googleLogin,
+  guestLogin,
   setupRecaptcha,
   sendPhoneCode,
   watchAuth,
@@ -315,12 +416,22 @@ let recaptchaReady = false;
 
 function message(text, error = true) {
   $("auth-message").textContent = text;
-  $("auth-message").style.color = error ? "#d32f2f" : "#16803c";
+  $("auth-message").style.color =
+    error ? "#d32f2f" : "#16803c";
 }
 
 function notify(text) {
   alert(text);
 }
+
+function isGuest() {
+  return Boolean(currentUser?.isAnonymous);
+}
+
+window.showAuth = function() {
+  $("mainApp").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+};
 
 // NAVIGATION
 window.showPage = function(id, button) {
@@ -339,9 +450,14 @@ window.showPage = function(id, button) {
   if (id === "homePage") loadFeed();
   if (id === "profilePage") loadMyPosts();
   if (id === "reelsPage") loadReels();
+
+  if (id === "postPage") {
+    $("postForm").classList.toggle("hidden", isGuest());
+    $("guestPostNotice").classList.toggle("hidden", !isGuest());
+  }
 };
 
-// GOOGLE SIGN IN
+// GOOGLE LOGIN
 $("google-login").addEventListener("click", async () => {
   const button = $("google-login");
   button.disabled = true;
@@ -350,14 +466,30 @@ $("google-login").addEventListener("click", async () => {
   try {
     await googleLogin();
   } catch (error) {
-    console.error("Google sign-in:", error);
+    console.error(error);
     message(error.code + ": " + error.message);
   } finally {
     button.disabled = false;
   }
 });
 
-// PHONE SIGN IN
+// GUEST LOGIN
+$("guest-login").addEventListener("click", async () => {
+  const button = $("guest-login");
+  button.disabled = true;
+  message("Opening Glovexa as a guest...", false);
+
+  try {
+    await guestLogin();
+  } catch (error) {
+    console.error("Guest login:", error);
+    message("Guest login failed: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// PHONE LOGIN
 $("send-code").addEventListener("click", async () => {
   const phone = $("phone").value.trim();
   const button = $("send-code");
@@ -383,13 +515,14 @@ $("send-code").addEventListener("click", async () => {
     message("SMS code sent. Check your phone.", false);
 
   } catch (error) {
-    console.error("Phone sign-in:", error);
+    console.error(error);
     message(error.code + ": " + error.message);
   } finally {
     button.disabled = false;
   }
 });
 
+// VERIFY PHONE
 $("verify-code").addEventListener("click", async () => {
   const code = $("otp").value.trim();
 
@@ -408,8 +541,26 @@ $("verify-code").addEventListener("click", async () => {
 
 // USER PROFILE
 async function loadProfile(user) {
+  if (user.isAnonymous) {
+    $("profileName").textContent = "Glovexa Guest";
+    $("profileBio").textContent =
+      "Exploring Glovexa from around the world.";
+    $("profileCountry").textContent = "";
+    $("profilePhoto").src =
+      "https://placehold.co/100x100?text=Guest";
+
+    $("guestBadge").classList.remove("hidden");
+    $("editProfile").classList.add("hidden");
+    $("profileSignIn").classList.remove("hidden");
+    return;
+  }
+
+  $("guestBadge").classList.add("hidden");
+  $("editProfile").classList.remove("hidden");
+  $("profileSignIn").classList.add("hidden");
+
   const userRef = doc(db, "users", user.uid);
-  const snapshot = await getDoc(userRef);
+  let snapshot = await getDoc(userRef);
 
   if (!snapshot.exists()) {
     await setDoc(userRef, {
@@ -422,14 +573,23 @@ async function loadProfile(user) {
       country: "",
       createdAt: serverTimestamp()
     });
+
+    snapshot = await getDoc(userRef);
   }
 
-  const profile = await getDoc(userRef);
-  const data = profile.data();
+  const data = snapshot.data();
 
-  $("profileName").textContent = data.displayName || "Glovexa User";
+  $("profileName").textContent =
+    data.displayName || "Glovexa User";
+
   $("profileBio").textContent = data.bio || "";
-  $("profilePhoto").src = data.photoURL ||
+
+  $("profileCountry").textContent =
+    data.country ? "🌍 " + data.country : "";
+
+  $("profilePhoto").src =
+    data.photoURL ||
+    user.photoURL ||
     "https://placehold.co/100x100?text=User";
 }
 
@@ -443,11 +603,19 @@ watchAuth(async user => {
 
     try {
       await loadProfile(user);
+
+      if (user.isAnonymous) {
+        $("myPosts").textContent =
+          "Create an account to publish and manage your posts.";
+      }
+
       await loadFeed();
+
     } catch (error) {
       console.error(error);
       notify("Could not load your profile: " + error.message);
     }
+
   } else {
     $("mainApp").classList.add("hidden");
     $("authScreen").classList.remove("hidden");
@@ -456,7 +624,16 @@ watchAuth(async user => {
 
 // MEDIA UPLOAD
 async function uploadMedia(file) {
+  if (file.size > 50 * 1024 * 1024) {
+    throw new Error("File is too large. Maximum size is 50 MB.");
+  }
+
   const type = file.type.startsWith("video/") ? "video" : "image";
+
+  if (!file.type.startsWith("image/") &&
+      !file.type.startsWith("video/")) {
+    throw new Error("Select an image or video.");
+  }
 
   const data = new FormData();
   data.append("file", file);
@@ -478,7 +655,9 @@ async function uploadMedia(file) {
 
 // CREATE POST
 $("publishPost").addEventListener("click", async () => {
-  if (!currentUser) return notify("Please sign in first.");
+  if (!currentUser || isGuest()) {
+    return notify("Create an account or sign in to publish.");
+  }
 
   const caption = $("postCaption").value.trim();
   const file = $("postFile").files[0];
@@ -547,6 +726,7 @@ function createPostCard(post, container) {
       const img = document.createElement("img");
       img.src = post.mediaUrl;
       img.alt = "Post image";
+      img.loading = "lazy";
       img.className = "post-media";
       card.appendChild(img);
     }
@@ -555,10 +735,10 @@ function createPostCard(post, container) {
   container.appendChild(card);
 }
 
-// HOME FEED
+// WORLDWIDE PUBLIC FEED
 async function loadFeed() {
   const feed = $("feed");
-  feed.textContent = "Loading posts...";
+  feed.textContent = "Loading worldwide posts...";
 
   try {
     const q = query(
@@ -572,7 +752,8 @@ async function loadFeed() {
     feed.innerHTML = "";
 
     if (snapshot.empty) {
-      feed.textContent = "No public posts yet. Be the first to post!";
+      feed.textContent =
+        "No public posts yet. Be the first to post!";
       return;
     }
 
@@ -591,6 +772,13 @@ async function loadMyPosts() {
   if (!currentUser) return;
 
   const container = $("myPosts");
+
+  if (isGuest()) {
+    container.textContent =
+      "Create an account to publish and manage your posts.";
+    return;
+  }
+
   container.textContent = "Loading your posts...";
 
   try {
@@ -609,7 +797,9 @@ async function loadMyPosts() {
       return;
     }
 
-    snapshot.forEach(item => createPostCard(item.data(), container));
+    snapshot.forEach(item => {
+      createPostCard(item.data(), container);
+    });
 
   } catch (error) {
     console.error(error);
@@ -660,7 +850,6 @@ async function loadReels() {
       card.append(author, video, caption);
       container.appendChild(card);
     });
-
   } catch (error) {
     console.error(error);
     container.textContent = "Could not load reels: " + error.message;
@@ -668,7 +857,11 @@ async function loadReels() {
 }
 
 // SEARCH PUBLIC POSTS
-$("searchInput").addEventListener("input", async event => {
+let searchTimer;
+
+$("searchInput").addEventListener("input", event => {
+  clearTimeout(searchTimer);
+
   const term = event.target.value.trim().toLowerCase();
   const results = $("searchResults");
 
@@ -677,54 +870,62 @@ $("searchInput").addEventListener("input", async event => {
     return;
   }
 
-  results.textContent = "Searching...";
+  searchTimer = setTimeout(async () => {
+    results.textContent = "Searching public posts...";
 
-  try {
-    const snapshot = await getDocs(
-      query(
-        collection(db, "posts"),
-        where("privacy", "==", "public"),
-        limit(50)
-      )
-    );
+    try {
+      const snapshot = await getDocs(
+        query(
+          collection(db, "posts"),
+          where("privacy", "==", "public"),
+          limit(50)
+        )
+      );
 
-    results.innerHTML = "";
-    let count = 0;
+      results.innerHTML = "";
+      let count = 0;
 
-    snapshot.forEach(item => {
-      const post = item.data();
-      const content = (post.text || "").toLowerCase();
-      const author = (post.authorName || "").toLowerCase();
+      snapshot.forEach(item => {
+        const post = item.data();
 
-      if (content.includes(term) || author.includes(term)) {
-        createPostCard(post, results);
-        count++;
-      }
-    });
+        if (
+          (post.text || "").toLowerCase().includes(term) ||
+          (post.authorName || "").toLowerCase().includes(term)
+        ) {
+          createPostCard(post, results);
+          count++;
+        }
+      });
 
-    if (!count) results.textContent = "No matching public posts.";
+      if (!count) results.textContent = "No matching public posts.";
 
-  } catch (error) {
-    console.error(error);
-    results.textContent = "Search failed: " + error.message;
-  }
+    } catch (error) {
+      results.textContent = "Search failed: " + error.message;
+    }
+  }, 350);
 });
 
 // EDIT PROFILE
 $("editProfile").addEventListener("click", async () => {
-  if (!currentUser) return;
+  if (!currentUser || isGuest()) {
+    return notify("Please create an account first.");
+  }
 
   const name = prompt("Enter your display name:", $("profileName").textContent);
   if (name === null || !name.trim()) return;
 
-  const bio = prompt("Enter your bio:", $("profileBio").textContent);
+  const bio = prompt("Enter your biography:", $("profileBio").textContent);
   if (bio === null) return;
+
+  const country = prompt("Enter your country:");
+  if (country === null) return;
 
   try {
     await updateDoc(doc(db, "users", currentUser.uid), {
-      displayName:name.trim(),
-      bio:bio.trim(),
-      updatedAt:serverTimestamp()
+      displayName: name.trim(),
+      bio: bio.trim(),
+      country: country.trim(),
+      updatedAt: serverTimestamp()
     });
 
     await loadProfile(currentUser);
@@ -734,6 +935,8 @@ $("editProfile").addEventListener("click", async () => {
     notify("Profile update failed: " + error.message);
   }
 });
+
+$("profileSignIn").addEventListener("click", showAuth);
 
 // SIGN OUT
 async function signOutUser() {
@@ -747,7 +950,7 @@ async function signOutUser() {
 $("logoutButton").addEventListener("click", signOutUser);
 $("settingsLogout").addEventListener("click", signOutUser);
 
-console.log("Glovexa application JavaScript loaded.");
+console.log("Glovexa V3 loaded.");
 
 </script>
 
