@@ -44,9 +44,7 @@ function validMediaType(value) {
 function profileDefaults(user, details = {}) {
   return {
     uid: requireUser(user),
-    displayName: cleanText(
-      details.displayName || user.displayName || "Glovexa User", 80
-    ),
+    displayName: cleanText(details.displayName || user.displayName || "Glovexa User", 80),
     username: cleanText(
       details.username || user.email?.split("@")[0] || user.uid.slice(0, 12),
       30
@@ -66,16 +64,13 @@ function profileDefaults(user, details = {}) {
 
 export async function createUserAccount(user, extra = {}) {
   const uid = requireUser(user);
-
   const userRef = doc(db, "users", uid);
   const existing = await getDoc(userRef);
 
   if (!existing.exists()) {
     await setDoc(userRef, {
       uid,
-      displayName: cleanText(
-        user.displayName || "Glovexa User", 80
-      ),
+      displayName: cleanText(user.displayName || "Glovexa User", 80),
       email: user.email || "",
       phoneNumber: user.phoneNumber || "",
       photoURL: user.photoURL || "",
@@ -97,18 +92,18 @@ export async function updatePublicProfile(user, details = {}) {
   const uid = requireUser(user);
   const profileRef = doc(db, "public_profiles", uid);
   const existing = await getDoc(profileRef);
-
   const old = existing.exists() ? existing.data() : {};
 
   const profile = {
     uid,
     displayName: cleanText(
-      details.displayName ?? old.displayName ??
-      user.displayName ?? "Glovexa User", 80
+      details.displayName ?? old.displayName ?? user.displayName ?? "Glovexa User",
+      80
     ),
     username: cleanText(
       details.username ?? old.username ??
-      user.email?.split("@")[0] ?? uid.slice(0, 12), 30
+      user.email?.split("@")[0] ?? uid.slice(0, 12),
+      30
     ),
     photoURL: cleanText(
       details.photoURL ?? old.photoURL ?? user.photoURL ?? "", 2000
@@ -134,7 +129,6 @@ export async function getPublicProfile(uid) {
 
 export async function searchProfiles(searchText, maximum = 30) {
   const search = cleanText(searchText, 30).toLowerCase();
-
   if (!search) return [];
 
   const snapshot = await getDocs(
@@ -164,12 +158,8 @@ export async function createPost(user, details = {}) {
 
   const post = {
     authorId: uid,
-    authorName: cleanText(
-      details.authorName || user.displayName || "Glovexa User", 80
-    ),
-    authorPhotoURL: cleanText(
-      details.authorPhotoURL || user.photoURL, 2000
-    ),
+    authorName: cleanText(details.authorName || user.displayName || "Glovexa User", 80),
+    authorPhotoURL: cleanText(details.authorPhotoURL || user.photoURL, 2000),
     title: cleanText(details.title, 150),
     text: cleanText(details.text, 5000),
     mediaUrl: cleanText(details.mediaUrl, 3000),
@@ -179,13 +169,8 @@ export async function createPost(user, details = {}) {
     updatedAt: serverTimestamp()
   };
 
-  if (!validPrivacy(post.privacy)) {
-    throw new Error("Invalid post privacy.");
-  }
-
-  if (!validMediaType(post.mediaType)) {
-    throw new Error("Invalid media type.");
-  }
+  if (!validPrivacy(post.privacy)) throw new Error("Invalid post privacy.");
+  if (!validMediaType(post.mediaType)) throw new Error("Invalid media type.");
 
   return addDoc(collection(db, "posts"), post);
 }
@@ -193,38 +178,23 @@ export async function createPost(user, details = {}) {
 export async function editPost(postId, changes = {}) {
   const allowed = {};
 
-  if (changes.title !== undefined) {
-    allowed.title = cleanText(changes.title, 150);
-  }
-
-  if (changes.text !== undefined) {
-    allowed.text = cleanText(changes.text, 5000);
-  }
-
-  if (changes.mediaUrl !== undefined) {
-    allowed.mediaUrl = cleanText(changes.mediaUrl, 3000);
-  }
+  if (changes.title !== undefined) allowed.title = cleanText(changes.title, 150);
+  if (changes.text !== undefined) allowed.text = cleanText(changes.text, 5000);
+  if (changes.mediaUrl !== undefined) allowed.mediaUrl = cleanText(changes.mediaUrl, 3000);
 
   if (changes.mediaType !== undefined) {
-    if (!validMediaType(changes.mediaType)) {
-      throw new Error("Invalid media type.");
-    }
-
+    if (!validMediaType(changes.mediaType)) throw new Error("Invalid media type.");
     allowed.mediaType = changes.mediaType;
   }
 
   if (changes.privacy !== undefined) {
-    if (!validPrivacy(changes.privacy)) {
-      throw new Error("Invalid privacy.");
-    }
-
+    if (!validPrivacy(changes.privacy)) throw new Error("Invalid privacy.");
     allowed.privacy = changes.privacy;
   }
 
   if (Object.keys(allowed).length === 0) return;
 
   allowed.updatedAt = serverTimestamp();
-
   await updateDoc(doc(db, "posts", postId), allowed);
 }
 
@@ -242,10 +212,7 @@ export async function getPublicPosts(maximum = 30) {
     )
   );
 
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
+  return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
 export async function getUserPosts(uid, maximum = 30) {
@@ -258,10 +225,7 @@ export async function getUserPosts(uid, maximum = 30) {
     )
   );
 
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
+  return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
 // ============================================
@@ -597,7 +561,6 @@ export async function createDirectThread(user, otherUserId) {
   }
 
   const members = [uid, otherUserId].sort();
-
   const threadId = members.join("_");
   const threadRef = doc(db, "threads", threadId);
 
@@ -690,10 +653,7 @@ export async function sendMessage(user, threadId, text, mediaUrl = "") {
       throw new Error("You are not a member of this chat.");
     }
 
-    if (
-      data.type === "direct" &&
-      data.members.length === 2
-    ) {
+    if (data.type === "direct" && data.members.length === 2) {
       const firstFollowing = await transaction.get(
         doc(db, "users", data.members[0], "following", data.members[1])
       );
