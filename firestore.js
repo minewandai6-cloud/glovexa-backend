@@ -25,14 +25,39 @@ import {
 // ============================================
 
 function requireUser(user) {
-  if (!user?.uid) {
-    throw new Error("Please sign in first.");
-  }
+  if (!user?.uid) throw new Error("Please sign in first.");
   return user.uid;
 }
 
 function cleanText(value, maximum = 5000) {
   return String(value ?? "").trim().slice(0, maximum);
+}
+
+function validPrivacy(value) {
+  return ["public", "followers", "private"].includes(value);
+}
+
+function validMediaType(value) {
+  return ["text", "image", "video", "audio"].includes(value);
+}
+
+function profileDefaults(user, details = {}) {
+  return {
+    uid: requireUser(user),
+    displayName: cleanText(
+      details.displayName || user.displayName || "Glovexa User", 80
+    ),
+    username: cleanText(
+      details.username || user.email?.split("@")[0] || user.uid.slice(0, 12),
+      30
+    ),
+    photoURL: cleanText(details.photoURL ?? user.photoURL, 2000),
+    coverURL: cleanText(details.coverURL, 2000),
+    bio: cleanText(details.bio, 300),
+    country: cleanText(details.country, 80),
+    website: cleanText(details.website, 300),
+    updatedAt: serverTimestamp()
+  };
 }
 
 // ============================================
@@ -48,8 +73,7 @@ export async function createUserAccount(user, extra = {}) {
     await setDoc(userRef, {
       uid,
       displayName: cleanText(
-        extra.displayName || user.displayName || "Glovexa User",
-        80
+        user.displayName || "Glovexa User", 80
       ),
       email: user.email || "",
       phoneNumber: user.phoneNumber || "",
@@ -58,44 +82,51 @@ export async function createUserAccount(user, extra = {}) {
     });
   }
 
-  await updatePublicProfile(user, extra);
+  // Only create a public profile if one does not already exist.
+  const publicRef = doc(db, "public_profiles", uid);
+  const publicSnapshot = await getDoc(publicRef);
+
+  if (!publicSnapshot.exists()) {
+    await setDoc(publicRef, profileDefaults(user, extra));
+  }
+
+  return uid;
 }
 
 export async function updatePublicProfile(user, details = {}) {
   const uid = requireUser(user);
+  const profileRef = doc(db, "public_profiles", uid);
+  const existing = await getDoc(profileRef);
+
+  const old = existing.exists() ? existing.data() : {};
 
   const profile = {
     uid,
     displayName: cleanText(
-      details.displayName || user.displayName || "Glovexa User",
+      details.displayName ?? old.displayName ?? user.displayName ?? "Glovexa User",
       80
     ),
     username: cleanText(
-      details.username || user.email?.split("@")[0] || uid.slice(0, 12),
+      details.username ?? old.username ??
+      user.email?.split("@")[0] ?? uid.slice(0, 12),
       30
     ),
-    photoURL: cleanText(details.photoURL || user.photoURL, 2000),
-    coverURL: cleanText(details.coverURL, 2000),
-    bio: cleanText(details.bio, 300),
-    country: cleanText(details.country, 80),
-    website: cleanText(details.website, 300),
+    photoURL: cleanText(
+      details.photoURL ?? old.photoURL ?? user.photoURL ?? "", 2000
+    ),
+    coverURL: cleanText(details.coverURL ?? old.coverURL ?? "", 2000),
+    bio: cleanText(details.bio ?? old.bio ?? "", 300),
+    country: cleanText(details.country ?? old.country ?? "", 80),
+    website: cleanText(details.website ?? old.website ?? "", 300),
     updatedAt: serverTimestamp()
   };
 
-  await setDoc(
-    doc(db, "public_profiles", uid),
-    profile,
-    { merge: true }
-  );
-
+  await setDoc(profileRef, profile, { merge: true });
   return profile;
 }
 
 export async function getPublicProfile(uid) {
-  const snapshot = await getDoc(
-    doc(db, "public_profiles", uid)
-  );
-
+  const snapshot = await getDoc(doc(db, "public_profiles", uid));
   return snapshot.exists()
     ? { id: snapshot.id, ...snapshot.data() }
     : null;
@@ -103,7 +134,6 @@ export async function getPublicProfile(uid) {
 
 export async function searchProfiles(searchText, maximum = 30) {
   const search = cleanText(searchText, 30).toLowerCase();
-
   if (!search) return [];
 
   const snapshot = await getDocs(
@@ -133,14 +163,8 @@ export async function createPost(user, details = {}) {
 
   const post = {
     authorId: uid,
-    authorName: cleanText(
-      details.authorName || user.displayName || "Glovexa User",
-      80
-    ),
-    authorPhotoURL: cleanText(
-      details.authorPhotoURL || user.photoURL,
-      2000
-    ),
+    authorName: cleanText(details.authorName || user.displayName || "Glovexa User", 80),
+    authorPhotoURL: cleanText(details.authorPhotoURL || user.photoURL, 2000),
     title: cleanText(details.title, 150),
     text: cleanText(details.text, 5000),
     mediaUrl: cleanText(details.mediaUrl, 3000),
@@ -150,13 +174,8 @@ export async function createPost(user, details = {}) {
     updatedAt: serverTimestamp()
   };
 
-  if (!["public", "followers", "private"].includes(post.privacy)) {
-    throw new Error("Invalid post privacy.");
-  }
-
-  if (!["text", "image", "video", "audio"].includes(post.mediaType)) {
-    throw new Error("Invalid media type.");
-  }
+  if (!validPrivacy(post.privacy)) throw new Error("Invalid post privacy.");
+  if (!validMediaType(post.mediaType)) throw new Error("Invalid media type.");
 
   return addDoc(collection(db, "posts"), post);
 }
@@ -164,29 +183,21 @@ export async function createPost(user, details = {}) {
 export async function editPost(postId, changes = {}) {
   const allowed = {};
 
-  if (changes.title !== undefined) {
-    allowed.title = cleanText(changes.title, 150);
-  }
-
-  if (changes.text !== undefined) {
-    allowed.text = cleanText(changes.text, 5000);
-  }
-
-  if (changes.mediaUrl !== undefined) {
-    allowed.mediaUrl = cleanText(changes.mediaUrl, 3000);
-  }
+  if (changes.title !== undefined) allowed.title = cleanText(changes.title, 150);
+  if (changes.text !== undefined) allowed.text = cleanText(changes.text, 5000);
+  if (changes.mediaUrl !== undefined) allowed.mediaUrl = cleanText(changes.mediaUrl, 3000);
 
   if (changes.mediaType !== undefined) {
+    if (!validMediaType(changes.mediaType)) throw new Error("Invalid media type.");
     allowed.mediaType = changes.mediaType;
   }
 
   if (changes.privacy !== undefined) {
-    if (!["public", "followers", "private"].includes(changes.privacy)) {
-      throw new Error("Invalid post privacy.");
-    }
+    if (!validPrivacy(changes.privacy)) throw new Error("Invalid privacy.");
     allowed.privacy = changes.privacy;
   }
 
+  if (Object.keys(allowed).length === 0) return;
   allowed.updatedAt = serverTimestamp();
 
   await updateDoc(doc(db, "posts", postId), allowed);
@@ -206,10 +217,7 @@ export async function getPublicPosts(maximum = 30) {
     )
   );
 
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
+  return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
 export async function getUserPosts(uid, maximum = 30) {
@@ -222,10 +230,7 @@ export async function getUserPosts(uid, maximum = 30) {
     )
   );
 
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
+  return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
 // ============================================
@@ -234,9 +239,13 @@ export async function getUserPosts(uid, maximum = 30) {
 
 export async function likePost(user, postId) {
   const uid = requireUser(user);
-  const likeId = `${postId}_${uid}`;
+  const postSnapshot = await getDoc(doc(db, "posts", postId));
 
-  await setDoc(doc(db, "likes", likeId), {
+  if (!postSnapshot.exists()) throw new Error("Post not found.");
+
+  const likeRef = doc(db, "likes", `${postId}_${uid}`);
+
+  await setDoc(likeRef, {
     postId,
     userId: uid,
     createdAt: serverTimestamp()
@@ -245,19 +254,12 @@ export async function likePost(user, postId) {
 
 export async function unlikePost(user, postId) {
   const uid = requireUser(user);
-
-  await deleteDoc(
-    doc(db, "likes", `${postId}_${uid}`)
-  );
+  await deleteDoc(doc(db, "likes", `${postId}_${uid}`));
 }
 
 export async function hasLikedPost(user, postId) {
   const uid = requireUser(user);
-
-  const snapshot = await getDoc(
-    doc(db, "likes", `${postId}_${uid}`)
-  );
-
+  const snapshot = await getDoc(doc(db, "likes", `${postId}_${uid}`));
   return snapshot.exists();
 }
 
@@ -270,10 +272,7 @@ export async function getPostLikes(postId) {
     )
   );
 
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
+  return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
 // ============================================
@@ -284,9 +283,10 @@ export async function addComment(user, postId, text) {
   const uid = requireUser(user);
   const message = cleanText(text, 2000);
 
-  if (!message) {
-    throw new Error("Write a comment first.");
-  }
+  if (!message) throw new Error("Write a comment first.");
+
+  const postSnapshot = await getDoc(doc(db, "posts", postId));
+  if (!postSnapshot.exists()) throw new Error("Post not found.");
 
   return addDoc(collection(db, "comments"), {
     postId,
@@ -308,10 +308,7 @@ export async function getComments(postId, maximum = 100) {
     )
   );
 
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
+  return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
 // ============================================
@@ -321,34 +318,24 @@ export async function getComments(postId, maximum = 100) {
 export async function savePost(user, postId) {
   const uid = requireUser(user);
 
-  await setDoc(
-    doc(db, "users", uid, "saved_posts", postId),
-    {
-      postId,
-      createdAt: serverTimestamp()
-    }
-  );
+  await setDoc(doc(db, "users", uid, "saved_posts", postId), {
+    postId,
+    createdAt: serverTimestamp()
+  });
 }
 
 export async function unsavePost(user, postId) {
   const uid = requireUser(user);
-
-  await deleteDoc(
-    doc(db, "users", uid, "saved_posts", postId)
-  );
+  await deleteDoc(doc(db, "users", uid, "saved_posts", postId));
 }
 
 export async function getSavedPosts(user) {
   const uid = requireUser(user);
-
   const snapshot = await getDocs(
     collection(db, "users", uid, "saved_posts")
   );
 
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
+  return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
 // ============================================
@@ -357,31 +344,21 @@ export async function getSavedPosts(user) {
 
 export async function followUser(user, targetId) {
   const uid = requireUser(user);
+  if (!targetId || uid === targetId) throw new Error("Invalid follow target.");
 
-  if (uid === targetId) {
-    throw new Error("You cannot follow yourself.");
-  }
-
-  const followingRef = doc(
-    db, "users", uid, "following", targetId
-  );
-
-  const followerRef = doc(
-    db, "users", targetId, "followers", uid
-  );
+  const followingRef = doc(db, "users", uid, "following", targetId);
+  const followerRef = doc(db, "users", targetId, "followers", uid);
 
   await runTransaction(db, async transaction => {
     const existing = await transaction.get(followingRef);
-
     if (existing.exists()) return;
 
-    const data = {
+    transaction.set(followingRef, {
       userId: uid,
       targetId,
       createdAt: serverTimestamp()
-    };
+    });
 
-    transaction.set(followingRef, data);
     transaction.set(followerRef, {
       userId: uid,
       createdAt: serverTimestamp()
@@ -393,23 +370,14 @@ export async function unfollowUser(user, targetId) {
   const uid = requireUser(user);
 
   await runTransaction(db, async transaction => {
-    transaction.delete(
-      doc(db, "users", uid, "following", targetId)
-    );
-
-    transaction.delete(
-      doc(db, "users", targetId, "followers", uid)
-    );
+    transaction.delete(doc(db, "users", uid, "following", targetId));
+    transaction.delete(doc(db, "users", targetId, "followers", uid));
   });
 }
 
 export async function isFollowing(user, targetId) {
   const uid = requireUser(user);
-
-  const snapshot = await getDoc(
-    doc(db, "users", uid, "following", targetId)
-  );
-
+  const snapshot = await getDoc(doc(db, "users", uid, "following", targetId));
   return snapshot.exists();
 }
 
@@ -419,44 +387,34 @@ export async function isFollowing(user, targetId) {
 
 export async function subscribeToCreator(user, creatorId) {
   const uid = requireUser(user);
+  if (!creatorId || uid === creatorId) throw new Error("Invalid creator.");
 
-  if (uid === creatorId) {
-    throw new Error("You cannot subscribe to yourself.");
-  }
-
-  await setDoc(
-    doc(db, "users", uid, "subscriptions", creatorId),
-    {
-      creatorId,
-      createdAt: serverTimestamp()
-    }
-  );
+  await setDoc(doc(db, "users", uid, "subscriptions", creatorId), {
+    creatorId,
+    createdAt: serverTimestamp()
+  });
 }
 
 export async function unsubscribeFromCreator(user, creatorId) {
   const uid = requireUser(user);
-
-  await deleteDoc(
-    doc(db, "users", uid, "subscriptions", creatorId)
-  );
+  await deleteDoc(doc(db, "users", uid, "subscriptions", creatorId));
 }
 
 export async function isSubscribed(user, creatorId) {
   const uid = requireUser(user);
-
-  const snapshot = await getDoc(
-    doc(db, "users", uid, "subscriptions", creatorId)
-  );
-
+  const snapshot = await getDoc(doc(db, "users", uid, "subscriptions", creatorId));
   return snapshot.exists();
 }
 
 // ============================================
-// 24-HOUR STORIES
+// STORIES
 // ============================================
 
 export async function createStory(user, details = {}) {
   const uid = requireUser(user);
+  const mediaType = details.mediaType || "text";
+
+  if (!validMediaType(mediaType)) throw new Error("Invalid story media type.");
 
   return addDoc(collection(db, "stories"), {
     userId: uid,
@@ -464,30 +422,22 @@ export async function createStory(user, details = {}) {
     userPhotoURL: cleanText(user.photoURL, 2000),
     text: cleanText(details.text, 1000),
     mediaUrl: cleanText(details.mediaUrl, 3000),
-    mediaType: details.mediaType || "text",
+    mediaType,
     createdAt: serverTimestamp(),
-    expiresAt: Timestamp.fromMillis(
-      Date.now() + 24 * 60 * 60 * 1000
-    )
+    expiresAt: Timestamp.fromMillis(Date.now() + 86400000)
   });
 }
 
 export async function getActiveStories(maximum = 100) {
   const snapshot = await getDocs(
-    query(
-      collection(db, "stories"),
-      orderBy("createdAt", "desc"),
-      limit(maximum)
-    )
+    query(collection(db, "stories"), orderBy("createdAt", "desc"), limit(maximum))
   );
 
   const now = Date.now();
 
   return snapshot.docs
     .map(item => ({ id: item.id, ...item.data() }))
-    .filter(story =>
-      story.expiresAt?.toMillis?.() > now
-    );
+    .filter(story => story.expiresAt?.toMillis?.() > now);
 }
 
 export async function deleteStory(storyId) {
@@ -500,16 +450,15 @@ export async function deleteStory(storyId) {
 
 export async function createReel(user, details = {}) {
   const uid = requireUser(user);
+  const mediaUrl = cleanText(details.mediaUrl, 3000);
 
-  if (!details.mediaUrl) {
-    throw new Error("Upload a video before creating a Reel.");
-  }
+  if (!mediaUrl) throw new Error("Upload a video before creating a Reel.");
 
   return addDoc(collection(db, "reels"), {
     authorId: uid,
     authorName: cleanText(user.displayName || "Glovexa User", 80),
     authorPhotoURL: cleanText(user.photoURL, 2000),
-    mediaUrl: cleanText(details.mediaUrl, 3000),
+    mediaUrl,
     caption: cleanText(details.caption, 2000),
     createdAt: serverTimestamp()
   });
@@ -517,17 +466,10 @@ export async function createReel(user, details = {}) {
 
 export async function getReels(maximum = 30) {
   const snapshot = await getDocs(
-    query(
-      collection(db, "reels"),
-      orderBy("createdAt", "desc"),
-      limit(maximum)
-    )
+    query(collection(db, "reels"), orderBy("createdAt", "desc"), limit(maximum))
   );
 
-  return snapshot.docs.map(item => ({
-    id: item.id,
-    ...item.data()
-  }));
+  return snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
 }
 
 // ============================================
@@ -537,13 +479,12 @@ export async function getReels(maximum = 30) {
 export async function createDirectThread(user, otherUserId) {
   const uid = requireUser(user);
 
-  if (uid === otherUserId) {
-    throw new Error("You cannot start a chat with yourself.");
+  if (!otherUserId || uid === otherUserId) {
+    throw new Error("Invalid chat recipient.");
   }
 
   const members = [uid, otherUserId].sort();
   const threadId = members.join("_");
-
   const threadRef = doc(db, "threads", threadId);
   const existing = await getDoc(threadRef);
 
@@ -582,32 +523,26 @@ export async function createGroupThread(user, memberIds, groupName) {
 export async function sendMessage(user, threadId, text, mediaUrl = "") {
   const uid = requireUser(user);
   const message = cleanText(text, 4000);
+  const media = cleanText(mediaUrl, 3000);
 
-  if (!message && !mediaUrl) {
-    throw new Error("Write a message or attach media.");
-  }
+  if (!message && !media) throw new Error("Write a message or attach media.");
 
   const threadRef = doc(db, "threads", threadId);
 
   await runTransaction(db, async transaction => {
     const thread = await transaction.get(threadRef);
 
-    if (!thread.exists()) {
-      throw new Error("Chat does not exist.");
-    }
-
+    if (!thread.exists()) throw new Error("Chat does not exist.");
     if (!thread.data().members?.includes(uid)) {
       throw new Error("You are not a member of this chat.");
     }
 
-    const messageRef = doc(
-      collection(db, "threads", threadId, "messages")
-    );
+    const messageRef = doc(collection(db, "threads", threadId, "messages"));
 
     transaction.set(messageRef, {
       senderId: uid,
       text: message,
-      mediaUrl: cleanText(mediaUrl, 3000),
+      mediaUrl: media,
       createdAt: serverTimestamp()
     });
 
@@ -618,7 +553,7 @@ export async function sendMessage(user, threadId, text, mediaUrl = "") {
   });
 }
 
-export function listenToMessages(threadId, callback) {
+export function listenToMessages(threadId, callback, onError) {
   return onSnapshot(
     query(
       collection(db, "threads", threadId, "messages"),
@@ -626,12 +561,11 @@ export function listenToMessages(threadId, callback) {
       limit(100)
     ),
     snapshot => {
-      callback(
-        snapshot.docs.map(item => ({
-          id: item.id,
-          ...item.data()
-        }))
-      );
+      callback(snapshot.docs.map(item => ({ id: item.id, ...item.data() })));
+    },
+    error => {
+      if (onError) onError(error);
+      else console.error("Glovexa chat listener error:", error);
     }
   );
 }
@@ -640,7 +574,7 @@ export function listenToMessages(threadId, callback) {
 // LIVE DATABASE LISTENERS
 // ============================================
 
-export function listenToPublicPosts(callback) {
+export function listenToPublicPosts(callback, onError) {
   return onSnapshot(
     query(
       collection(db, "posts"),
@@ -649,17 +583,16 @@ export function listenToPublicPosts(callback) {
       limit(30)
     ),
     snapshot => {
-      callback(
-        snapshot.docs.map(item => ({
-          id: item.id,
-          ...item.data()
-        }))
-      );
+      callback(snapshot.docs.map(item => ({ id: item.id, ...item.data() })));
+    },
+    error => {
+      if (onError) onError(error);
+      else console.error("Glovexa feed listener error:", error);
     }
   );
 }
 
-export function listenToProfile(uid, callback) {
+export function listenToProfile(uid, callback, onError) {
   return onSnapshot(
     doc(db, "public_profiles", uid),
     snapshot => {
@@ -668,6 +601,10 @@ export function listenToProfile(uid, callback) {
           ? { id: snapshot.id, ...snapshot.data() }
           : null
       );
+    },
+    error => {
+      if (onError) onError(error);
+      else console.error("Glovexa profile listener error:", error);
     }
   );
 }
