@@ -40,6 +40,17 @@ service cloud.firestore {
         );
     }
 
+    // Both users must follow each other.
+    function mutuallyFollows(uidA, uidB) {
+      return signedIn()
+        && exists(
+          /databases/$(database)/documents/users/$(uidA)/following/$(uidB)
+        )
+        && exists(
+          /databases/$(database)/documents/users/$(uidB)/following/$(uidA)
+        );
+    }
+
     function postVisible() {
       return resource.data.privacy == 'public'
         || (signedIn() && resource.data.authorId == request.auth.uid)
@@ -451,6 +462,10 @@ service cloud.firestore {
             && request.resource.data.members.size() == 2
             && request.resource.data.members[0]
               != request.resource.data.members[1]
+            && mutuallyFollows(
+              request.resource.data.members[0],
+              request.resource.data.members[1]
+            )
           )
           ||
           (
